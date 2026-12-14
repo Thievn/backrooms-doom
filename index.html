@@ -24,21 +24,39 @@
         </div>
         <div id="crosshair"></div>
         <div id="hint"></div>
-        <div class="hud-bot">
-          <div class="vitals">
-            <div class="big" id="health">100</div>
-            <div class="sub">HEALTH</div>
-            <div class="armor" id="armor">ARMOR 0</div>
-            <div class="sanity">
-              <label>SANITY</label>
-              <div class="bar"><span id="sanity-fill"></span></div>
-              <em id="sanity-word">STABLE</em>
-            </div>
+        <div id="prompt"></div>
+        <div id="doombar">
+          <div class="doom-side">
+            <div class="doom-kicker" id="weapon-name">PISTOL</div>
+            <div class="doom-ammo" id="ammo">12</div>
+            <div class="doom-sub" id="reserve">/ 48</div>
+            <div id="slots"></div>
           </div>
-          <div class="ammo">
-            <div class="wname" id="weapon-name">PISTOL</div>
-            <div class="big" id="ammo">12</div>
-            <div class="sub" id="reserve">/ 48</div>
+          <div class="doom-face">
+            <div id="face"></div>
+            <div class="doom-class" id="class-name">WANDERER</div>
+          </div>
+          <div class="doom-side doom-right">
+            <div class="doom-pair">
+              <div>
+                <div class="doom-kicker">HEALTH</div>
+                <div class="doom-ammo" id="health">100</div>
+              </div>
+              <div>
+                <div class="doom-kicker">ARMOR</div>
+                <div class="doom-ammo" id="armor">0</div>
+              </div>
+            </div>
+            <div id="cards"></div>
+            <div class="meters">
+              <label>STM <b><i id="stamina-fill"></i></b></label>
+              <label>SAN <b><i id="sanity-fill"></i></b></label>
+              <label>BAT <b><i id="battery-fill"></i></b></label>
+            </div>
+            <div class="ability">
+              <span id="ability-name">SPRINT BURST</span>
+              <b><i id="ability-fill"></i></b>
+            </div>
           </div>
         </div>
       </div>
@@ -64,7 +82,7 @@
               <button id="btn-credits" type="button">Credits</button>
             </div>
             <p class="best" id="best"></p>
-            <p class="controls">WASD move · mouse look · click fire · Shift sprint<br />R reload · F flashlight · V fist · 1 2 3 weapons · Tab map · Esc pause</p>
+            <p class="controls">WASD move · mouse look · click fire · Shift sprint<br />E use · Q ability · R reload · F flashlight · V fist · 1 2 3 weapons · Tab map · Esc pause</p>
           </div>
         </section>
         <section class="screen" data-screen="pause">

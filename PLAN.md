@@ -122,10 +122,10 @@ Priority when several could apply: dead, then ouch, then grin, then low sanity, 
 
 Approved, and ahead of new levels. The web game stays single-player. Check these off only when they are in a build you can play.
 
-- [ ] Break-room lobby that works solo
-- [ ] Six classes, chosen from mannequins
-- [ ] Doom-style bottom HUD with a reacting class face
-- [ ] Face sheets in the manifest, so PixelLab art can replace the placeholders
+- [x] Break-room lobby that works solo
+- [x] Six classes, chosen from mannequins
+- [x] Doom-style bottom HUD with a reacting class face
+- [x] Face sheets in the manifest, so PixelLab art can replace the placeholders
 
 ### Multiplayer is the Roblox port
 

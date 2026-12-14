@@ -212,6 +212,17 @@ export function updateEnemies(list, dt, ctx) {
         speed *= 0.55;
       }
 
+      if (ctx.slowZones) {
+        for (const zone of ctx.slowZones) {
+          const sx = e.x - zone.x;
+          const sz = e.z - zone.z;
+          if (sx * sx + sz * sz < zone.r * zone.r) {
+            speed *= zone.mul ?? 0.5;
+            break;
+          }
+        }
+      }
+
       const len = Math.hypot(dirx, dirz);
       if (len > 0.001 && e.state !== 'attack') {
         const nx = dirx / len;
@@ -265,14 +276,14 @@ function shouldAttack(e, dist, los, lightPlayer) {
 function resolveHit(e, dist, los, lightPlayer, onHurt, audio) {
   if (e.type === 'howler' && e.scream) {
     if (los && dist < e.stats.screamRange) {
-      onHurt(e.stats.screamDamage, e.stats.screamSanity);
+      onHurt(e.stats.screamDamage, e.stats.screamSanity, { x: e.x, z: e.z });
       audio.play('howler_scream', { volume: 0.85, x: e.x, y: 1.5, z: e.z, rate: 0.92 + Math.random() * 0.1 });
     }
     return;
   }
   if (dist < e.stats.attackRange + 0.35) {
     if (e.type === 'smiler' && lightPlayer > 0.4) return;
-    onHurt(e.stats.attackDamage, e.stats.sanityOnHit || 0);
+    onHurt(e.stats.attackDamage, e.stats.sanityOnHit || 0, { x: e.x, z: e.z });
     if (e.type === 'hound') audio.play('hound_attack', { volume: 0.4, x: e.x, y: 0.6, z: e.z, rate: 1.1 });
   }
 }

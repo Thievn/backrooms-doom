@@ -40,6 +40,26 @@ export function createUI() {
     setHint(text) {
       $('hint').textContent = text;
     },
+    setPrompt(text) {
+      const el = $('prompt');
+      el.textContent = text || '';
+      el.classList.toggle('show', !!text);
+    },
+    setFace(data) {
+      const el = $('face');
+      if (!el || !data?.faceUrl) return;
+      const scale = 3;
+      const col = (data.faceIndex || 0) % (data.faceCols || 19);
+      const row = Math.floor((data.faceIndex || 0) / (data.faceCols || 19));
+      el.style.backgroundImage = `url("${data.faceUrl}")`;
+      el.style.backgroundSize = `${(data.faceCols || 19) * data.faceW * scale}px ${data.faceH * scale}px`;
+      el.style.backgroundPosition = `-${col * data.faceW * scale}px -${row * data.faceH * scale}px`;
+    },
+    setSlots(slots) {
+      const el = $('slots');
+      if (!el) return;
+      el.innerHTML = slots.map((s) => `<i class="${s.on ? 'on' : ''} ${s.have ? '' : 'locked'}">${s.label}</i>`).join('');
+    },
     setDamage(v) {
       $('damage').style.opacity = String(Math.max(0, Math.min(1, v)));
     },
@@ -52,14 +72,18 @@ export function createUI() {
       $('objective').textContent = data.objective;
       $('timer').textContent = data.time;
       $('health').textContent = String(Math.max(0, Math.ceil(data.health)));
-      $('armor').textContent = `ARMOR ${Math.ceil(data.armor)}`;
+      $('armor').textContent = String(Math.max(0, Math.ceil(data.armor)));
       $('sanity-fill').style.width = `${data.sanity}%`;
-      $('sanity-word').textContent = data.sanityWord;
       $('ammo').textContent = data.ammo;
       $('reserve').textContent = data.reserve;
       $('weapon-name').textContent = data.weapon;
       $('battery-fill').style.width = `${data.battery}%`;
-      $('battery').classList.toggle('low', data.battery <= 18);
+      $('stamina-fill').style.width = `${data.stamina ?? 100}%`;
+      $('class-name').textContent = data.className || 'WANDERER';
+      $('ability-name').textContent = data.ability || '';
+      $('ability-fill').style.width = `${Math.max(0, Math.min(1, data.abilityRatio ?? 1)) * 100}%`;
+      this.setFace(data);
+      this.setSlots(data.slots || []);
       const cards = $('cards');
       cards.innerHTML = '';
       for (let i = 0; i < data.cardSlots; i++) {

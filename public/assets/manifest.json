@@ -707,5 +707,57 @@
     "smiler": "audio/smiler.ogg",
     "smiler_attack": "audio/smiler_attack.ogg",
     "smiler_die": "audio/smiler_die.ogg"
+  },
+  "faces": {
+    "wanderer": {
+      "sheet": "sprites/faces/wanderer.png",
+      "frameWidth": 32,
+      "frameHeight": 32,
+      "columns": 19,
+      "filter": "nearest"
+    },
+    "hazmat": {
+      "sheet": "sprites/faces/hazmat.png",
+      "frameWidth": 32,
+      "frameHeight": 32,
+      "columns": 19,
+      "filter": "nearest"
+    },
+    "security": {
+      "sheet": "sprites/faces/security.png",
+      "frameWidth": 32,
+      "frameHeight": 32,
+      "columns": 19,
+      "filter": "nearest"
+    },
+    "scavenger": {
+      "sheet": "sprites/faces/scavenger.png",
+      "frameWidth": 32,
+      "frameHeight": 32,
+      "columns": 19,
+      "filter": "nearest"
+    },
+    "medic": {
+      "sheet": "sprites/faces/medic.png",
+      "frameWidth": 32,
+      "frameHeight": 32,
+      "columns": 19,
+      "filter": "nearest"
+    },
+    "lightkeeper": {
+      "sheet": "sprites/faces/lightkeeper.png",
+      "frameWidth": 32,
+      "frameHeight": 32,
+      "columns": 19,
+      "filter": "nearest"
+    }
+  },
+  "mannequins": {
+    "wanderer": "sprites/mannequins/wanderer.png",
+    "hazmat": "sprites/mannequins/hazmat.png",
+    "security": "sprites/mannequins/security.png",
+    "scavenger": "sprites/mannequins/scavenger.png",
+    "medic": "sprites/mannequins/medic.png",
+    "lightkeeper": "sprites/mannequins/lightkeeper.png"
   }
 }

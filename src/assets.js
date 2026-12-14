@@ -16,6 +16,8 @@ export async function loadAll(manifest, audioCtx, onProgress) {
   for (const w of Object.values(manifest.weapons)) paths.add(w.sheet);
   for (const e of Object.values(manifest.enemies)) paths.add(e.sheet);
   for (const fx of Object.values(manifest.fx)) paths.add(fx);
+  if (manifest.faces) for (const face of Object.values(manifest.faces)) paths.add(face.sheet);
+  if (manifest.mannequins) for (const sheet of Object.values(manifest.mannequins)) paths.add(sheet);
   const sounds = Object.entries(manifest.audio);
   const total = paths.size + sounds.length;
   let done = 0;

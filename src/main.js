@@ -61,8 +61,7 @@ function bind() {
   };
   ui.on('btn-enter', () => {
     click();
-    const seed = params.has('seed') ? Number(params.get('seed')) : undefined;
-    game.start(Number.isFinite(seed) ? seed : undefined, 0, null);
+    game.enterLobby();
   });
   ui.on('btn-settings', () => {
     click();
@@ -82,7 +81,7 @@ function bind() {
   ui.on('btn-credits-back', () => { click(); ui.show('title'); });
   ui.on('btn-resume', () => { click(); game.resume(); });
   ui.on('btn-quit', () => { click(); game.showTitle(); });
-  ui.on('btn-again', () => { click(); game.start(undefined, game.levelIndex, null); });
+  ui.on('btn-again', () => { click(); game.enterLobby(); });
   ui.on('btn-descend', () => { click(); game.descend(); });
   ui.on('btn-surface', () => { click(); game.showTitle(); });
   ui.on('btn-title', () => { click(); game.showTitle(); });
@@ -125,7 +124,8 @@ async function boot() {
   if (params.has('debug') || import.meta.env.DEV) game.attachDebug();
   ui.hideLoader();
   paintSettings();
-  if (params.has('autostart')) {
+  if (params.has('lobby')) game.enterLobby();
+  else if (params.has('autostart')) {
     const seed = params.has('seed') ? Number(params.get('seed')) : 7;
     game.start(seed, 0, null);
   }

@@ -29,6 +29,10 @@ Walls are tinted in-game (mono-yellow on Level 0, dimmer on Level 1). The photog
 
 The muzzle flash and lamp glow are blurred from Ragnar Random’s shotgun muzzle, same CC0 pack.
 
+| Class faces and mannequins | knekko, “The Major Guy” (based on the CC0 character heads by the same author) | CC0 | https://opengameart.org/content/the-major-guy |
+
+The six class sheets are hue variants of that face grid, packed into the 19-frame layout documented in PLAN.md. The mannequin outfits are the same sheet’s full-body sprite with the uniform recolored. Both are placeholders for PixelLab art.
+
 Sheets in `public/assets/sprites/` are packed from those sources. The manifest describes the grid. See the README for the PixelLab swap format.
 
 ## Audio

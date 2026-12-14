@@ -9,7 +9,9 @@ npm install
 npm run dev
 ```
 
-Open the URL Vite prints (usually `http://localhost:5173`). Click **Enter the halls**. Chrome and Firefox are the browsers this is built for.
+Open the URL Vite prints (usually `http://localhost:5173`). Click **Enter the halls**. You land in the break room. Walk up to a mannequin and press E to take a class, then press E at the door to start the run. Chrome and Firefox are the browsers this is built for.
+
+The web build is single-player. Co-op is planned for a later Roblox Studio port, which is where the servers will live. See [PLAN.md](PLAN.md).
 
 `npm run build` writes a static site to `dist/`. `npm run preview` serves that build. `npm run verify` checks that generated mazes stay connected.
 
@@ -29,6 +31,8 @@ Open the URL Vite prints (usually `http://localhost:5173`). Click **Enter the ha
 | V | Fist / back to your gun |
 | 1 2 3 | Pistol, shotgun, rifle |
 | Mouse wheel | Next / previous gun you are carrying |
+| E | Use a mannequin or the break-room door |
+| Q | Class ability |
 | Tab | Automap of where you have walked |
 | Esc | Pause |
 
