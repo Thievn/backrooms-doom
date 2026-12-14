@@ -412,74 +412,226 @@ body.touch #touch { display: block; }
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  background: rgba(7, 6, 3, 0.94);
+  background: #070604;
   text-align: center;
   pointer-events: auto;
 }
 #rotate-overlay h2 {
   font-family: "Special Elite", serif;
   font-weight: 400;
-  font-size: 36px;
-  letter-spacing: 0.06em;
+  font-size: clamp(26px, 7.2vw, 36px);
+  letter-spacing: 0.04em;
   margin: 8px 0 0;
+  padding: 0 18px;
 }
 @media (orientation: portrait) {
+  body.touch #touch { z-index: 40; }
   body.touch #rotate-overlay { display: flex; }
 }
-#stick-zone, #look-zone { display: none; position: absolute; top: 0; bottom: 0; pointer-events: auto; touch-action: none; }
+#stick-zone, #look-zone { display: none; position: absolute; top: 0; bottom: 0; pointer-events: auto; touch-action: none; z-index: 1; }
 body.touch.ingame #stick-zone,
 body.touch.ingame #look-zone { display: block; }
 #stick-zone { left: 0; width: 46%; }
 #look-zone { right: 0; width: 54%; }
-#stick {
+#stick, #stick-ghost {
   position: absolute;
-  width: 112px;
-  height: 112px;
-  margin: -56px 0 0 -56px;
+  width: 96px;
+  height: 96px;
   border-radius: 50%;
+  pointer-events: none;
+}
+#stick {
+  margin: -48px 0 0 -48px;
   border: 2px solid rgba(228, 208, 137, 0.7);
   background: rgba(12, 10, 6, 0.35);
-  pointer-events: none;
-}
-#stick i {
-  position: absolute;
-  left: 36px;
-  top: 36px;
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  background: rgba(228, 208, 137, 0.8);
-}
-#touch-buttons {
-  display: none;
-  position: absolute;
-  right: max(10px, env(safe-area-inset-right));
-  bottom: calc(var(--bar-h, 132px) + env(safe-area-inset-bottom));
-  width: 148px;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
-  pointer-events: none;
   z-index: 2;
 }
-body.touch.ingame #touch-buttons { display: grid; }
-#touch-buttons button {
+#stick i, #stick-ghost i {
+  position: absolute;
+  border-radius: 50%;
+}
+#stick i {
+  left: 30px;
+  top: 30px;
+  width: 36px;
+  height: 36px;
+  background: rgba(228, 208, 137, 0.8);
+}
+#stick-ghost {
+  display: none;
+  left: max(18px, env(safe-area-inset-left));
+  bottom: calc(var(--bar-h, 64px) + 14px);
+  border: 2px solid rgba(228, 208, 137, 0.28);
+  background: rgba(228, 208, 137, 0.05);
+  z-index: 2;
+  transition: opacity 0.15s linear;
+}
+#stick-ghost i {
+  left: 34px;
+  top: 34px;
+  width: 28px;
+  height: 28px;
+  background: rgba(228, 208, 137, 0.2);
+}
+body.touch.ingame #stick-ghost { display: block; }
+body.touch.stick-live #stick-ghost { opacity: 0; }
+#btn-touch-pause,
+#touch-utility,
+#touch-cluster { display: none; }
+body.touch.ingame #btn-touch-pause,
+body.touch.ingame #touch-utility,
+body.touch.ingame #touch-cluster { display: block; }
+#btn-touch-pause {
+  position: absolute;
+  top: max(8px, env(safe-area-inset-top));
+  right: max(8px, env(safe-area-inset-right));
+  z-index: 4;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid rgba(228, 208, 137, 0.75);
+  background: rgba(12, 10, 6, 0.45);
   pointer-events: auto;
   touch-action: none;
-  min-height: 58px;
-  padding: 8px 4px;
-  border: 1px solid rgba(228, 208, 137, 0.75);
-  background: rgba(12, 10, 6, 0.42);
-  letter-spacing: 0.08em;
+}
+#btn-touch-pause i {
+  display: block;
+  width: 8px;
+  height: 12px;
+  margin: 0 auto;
+  border-left: 2px solid #f3ead2;
+  border-right: 2px solid #f3ead2;
+}
+#touch-utility {
+  position: absolute;
+  right: max(12px, env(safe-area-inset-right));
+  bottom: calc(var(--bar-h, 64px) + 146px);
+  z-index: 3;
+  display: none;
+  gap: 6px;
+  pointer-events: none;
+}
+body.touch.ingame #touch-utility { display: flex; }
+#touch-utility button,
+#touch-cluster button {
+  pointer-events: auto;
+  touch-action: none;
+  padding: 0;
+  border: 1px solid rgba(228, 208, 137, 0.8);
+  background: rgba(12, 10, 6, 0.46);
   text-transform: uppercase;
-  font-size: 13px;
+  letter-spacing: 0.04em;
 }
+#touch-utility button {
+  height: 28px;
+  min-width: 52px;
+  padding: 0 8px;
+  border-radius: 14px;
+  font-size: 11px;
+}
+#touch-cluster {
+  position: absolute;
+  right: max(10px, env(safe-area-inset-right));
+  bottom: calc(var(--bar-h, 64px) + 8px);
+  width: 132px;
+  height: 132px;
+  z-index: 3;
+  pointer-events: none;
+}
+#touch-cluster button { position: absolute; border-radius: 50%; overflow: hidden; }
+#touch-cluster .sat {
+  width: 46px;
+  height: 46px;
+  font-size: 10px;
+  letter-spacing: 0;
+}
+#touch-cluster [data-tap="KeyE"] { right: 6px; top: 0; }
+#touch-cluster [data-tap="KeyR"] { left: 0; bottom: 22px; }
+#touch-cluster #btn-touch-ability { left: 8px; top: 2px; }
 #btn-touch-fire {
-  grid-column: 1 / -1;
-  min-height: 76px;
-  background: rgba(90, 24, 16, 0.45);
+  right: 0;
+  bottom: 0;
+  width: 78px;
+  height: 78px;
+  border-width: 2px;
+  border-color: rgba(243, 214, 160, 0.92);
+  background: rgba(122, 36, 22, 0.55);
+  font-size: 14px;
+  letter-spacing: 0.12em;
 }
-@media (max-height: 480px) {
-  #touch-buttons { width: 132px; gap: 6px; }
-  #touch-buttons button { min-height: 46px; font-size: 12px; }
-  #btn-touch-fire { min-height: 58px; }
+body.touch #hint {
+  left: max(16px, env(safe-area-inset-left));
+  right: auto;
+  top: auto;
+  bottom: calc(var(--bar-h, 64px) + 118px);
+  transform: none;
+  width: max-content;
+  max-width: 46vw;
+  white-space: nowrap;
+  text-align: left;
+  font-size: 12px;
+  letter-spacing: 0.03em;
+  text-shadow: 0 1px 2px #000, 0 0 6px #000;
+  transition: opacity 0.8s linear;
+}
+body.touch #hint.out { opacity: 0; }
+body.touch.ingame .hud-right { margin-right: 42px; }
+body.touch .check { justify-content: flex-start; gap: 10px; }
+@media (max-height: 520px) {
+  body.touch .screen { padding: 14px 20px 12px; }
+  body.touch .panel h1 { font-size: 40px; margin-bottom: 6px; }
+  body.touch .slider, body.touch .check { margin: 6px 0; }
+  body.touch .actions { margin-top: 8px; gap: 6px; }
+  body.touch .actions button, body.touch .quality button { padding: 8px 12px; }
+}
+body:has(#screens.open) .touch-play { display: none !important; }
+@media (orientation: portrait) {
+  body.touch .touch-play { display: none !important; }
+}
+@media (max-height: 520px) {
+  body.touch #hud { padding: 6px 10px 4px; }
+  body.touch .kicker, body.touch .obj, body.touch .sub { font-size: 11px; }
+  body.touch #timer { font-size: 16px; }
+  body.touch .bat { width: 72px; height: 6px; margin-top: 3px; }
+  body.touch #cards { margin-top: 4px; }
+  body.touch #cards i { width: 14px; height: 8px; }
+  body.touch #doombar {
+    min-height: 0;
+    width: calc(100% - 12px);
+    margin: 0 auto 4px;
+    padding: 3px 8px;
+    gap: 8px;
+    grid-template-columns: auto 40px minmax(0, 1fr);
+    align-items: center;
+    border-width: 2px;
+  }
+  body.touch .doom-ammo { font-size: 22px; line-height: 0.9; }
+  body.touch .doom-kicker, body.touch .doom-sub, body.touch .doom-class { font-size: 9px; letter-spacing: 0.08em; }
+  body.touch .doom-side:not(.doom-right) {
+    display: grid;
+    grid-template-columns: auto auto;
+    align-items: end;
+    column-gap: 6px;
+    row-gap: 0;
+  }
+  body.touch #weapon-name { grid-column: 1 / -1; }
+  body.touch #reserve { margin: 0; }
+  body.touch #slots,
+  body.touch .doom-class,
+  body.touch .doom-role,
+  body.touch .ability,
+  body.touch .doom-right #cards { display: none; }
+  body.touch .doom-face { border-width: 2px; box-shadow: inset 0 0 0 1px #6a5430; }
+  body.touch #face { width: 32px; height: 32px; }
+  body.touch .doom-right {
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+  body.touch .doom-pair { gap: 8px; }
+  body.touch .meters { margin: 0; gap: 4px; }
+  body.touch .meters label { font-size: 8px; letter-spacing: 0.06em; }
+  body.touch .meters b { width: 28px; height: 4px; }
 }

@@ -37,11 +37,11 @@ The web build is single-player. Co-op is planned for a later Roblox Studio port,
 | Esc | Pause |
 | \ or Alt+Enter | Fullscreen |
 
-On a phone, touch controls turn on by themselves. Settings can force them On or Off. In portrait the game asks you to rotate. Tap to start, then a joystick on the left moves you (push it far to sprint) and dragging the right side looks around. Fire, Reload, Use, Q, Light, Weapon, Map, and Pause sit on the right. Use is how you pick a class and open doors. Pinch zoom is blocked. Low graphics is the lighter phone render scale.
+On a phone, touch controls turn on by themselves. Settings can force them On or Off. In portrait the game asks you to rotate. Tap to start. A faint circle at the lower left is the stick (push it far to sprint) until you put a thumb there, and dragging the right side looks around. Fire is the large button at the lower right, with Reload, Use, and Q around it. Q shows its cooldown. Light, Weapon, and Map sit in a short row above that cluster, and Pause is a small button at the top right. The status bar thins out on a short landscape screen so the hall stays the view. Use picks a class and opens doors. Pinch zoom is blocked. Low graphics is the lighter phone render scale.
 
 Find the keycards, then step into the stairwell. From the win screen you can descend to Level 1. Sanity falls in the dark and when a howler screams. Almond water brings it back. Smilers live where the lamps are dead; hold the flashlight on one and it burns.
 
-Settings (mouse sensitivity, invert look, field of view, master volume, effects, ambience, graphics) are stored in the browser.
+Settings (mouse sensitivity, invert look, field of view, master volume, effects, ambience, touch controls, graphics) are stored in the browser.
 
 Hidden rooms change with the seed. A loose panel opens with E or a shot. A vent wants a crouch. A closet opens with E once you are holding a keycard (it does not spend the card). Death and the stairwell show how many secrets you found. Rare guns (sawed-off, auto shotgun, SMG, nail gun, flare gun) prefer those rooms and sometimes sit in the open. Enemies occasionally drop ammo.
 

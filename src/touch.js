@@ -14,12 +14,14 @@ export function bindTouch({ input, settings }) {
     joyId = null;
     input.stick = { x: 0, y: 0, sprint: false };
     if (stick) stick.hidden = true;
+    document.body.classList.remove('stick-live');
   }
 
   stickZone?.addEventListener('pointerdown', (e) => {
     if (!input.touchOn || joyId != null) return;
     joyId = e.pointerId;
     origin = { x: e.clientX, y: e.clientY };
+    document.body.classList.add('stick-live');
     stick.hidden = false;
     stick.style.left = `${e.clientX}px`;
     stick.style.top = `${e.clientY}px`;

@@ -244,8 +244,9 @@ export class Game {
     if (this.state === 'playing') {
       this.ui.hideScreens();
       this.ui.setHint(this.input.touchOn
-        ? 'Stick to move · drag the right side to look · Fire is on the right'
+        ? 'Left stick moves · drag right to look'
         : 'WASD move · Shift sprint · click fire · R reload · F light · Tab map');
+      if (this.input.touchOn) this.hintT = 4.2;
     }
   }
 
@@ -316,10 +317,10 @@ export class Game {
     this.ui.hideScreens();
     this.ui.setMap(false);
     this.ui.setHint(this.input.touchOn
-      ? 'Walk up to a mannequin. Tap Use to choose a class.'
+      ? 'Tap Use on a mannequin'
       : 'Walk up to a mannequin to see its class. Press E to choose.');
     this.ui.showClass(null);
-    this.hintT = 16;
+    this.hintT = this.input.touchOn ? 5 : 16;
     this.world.lampMat.color.set(classOf(this.classId).color);
     this.world.screenMat.color.set(classOf(this.classId).color);
     this.input.lock();
@@ -626,8 +627,7 @@ export class Game {
     }
 
     this.time += dt;
-    this.hintT -= dt;
-    if (this.hintT <= 0) this.ui.setHint('');
+    this.tickHint(dt);
     this.audio.setHeartbeat(p.sanity < 32, 1 - p.sanity / 32);
     this.damage = Math.max(0, this.damage - dt * 1.5);
     this.hitMark = Math.max(0, this.hitMark - dt);
@@ -1086,8 +1086,11 @@ export class Game {
     const id = this.player.weapon;
     const w = WEAPONS[id];
     const bar = document.getElementById('doombar');
-    const barPx = (bar ? bar.offsetHeight : 108) + 10;
-    if (bar) document.documentElement.style.setProperty('--bar-h', `${bar.offsetHeight + 18}px`);
+    const rect = bar?.getBoundingClientRect();
+    const fromBottom = rect ? Math.max(0, window.innerHeight - rect.top) : 118;
+    if (bar) document.documentElement.style.setProperty('--bar-h', `${Math.ceil(fromBottom)}px`);
+    const phone = document.body.classList.contains('touch') && window.innerHeight <= 520;
+    const barPx = phone ? fromBottom : (bar ? bar.offsetHeight : 108) + 10;
     this.rig.update(dt, {
       id,
       weapon: w,
@@ -1350,7 +1353,12 @@ export class Game {
     this.camera.getWorldDirection(fwd);
     this.audio.setListener(this.camera.position.x, this.camera.position.y, this.camera.position.z, fwd.x, fwd.y, fwd.z);
     this.audio.setDraft(0, 0, 0, 0);
+    this.tickHint(dt);
+  }
+
+  tickHint(dt) {
     this.hintT -= dt;
+    if (this.input.touchOn && this.hintT < 0.9 && this.hintT > 0) this.ui.fadeHint();
     if (this.hintT <= 0) this.ui.setHint('');
   }
 

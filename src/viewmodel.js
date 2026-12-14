@@ -92,12 +92,13 @@ export function createViewRig(camera, manifest, textures, frameFactory) {
       const halfH = Math.tan(fov / 2) * dist;
       const halfW = halfH * Math.max(0.75, ctx.aspect);
       const screenH = Math.max(1, ctx.screenH || 720);
-      const barPx = Math.max(72, ctx.barPx || 128);
-      const tuck = Math.min(28, screenH * 0.02);
+      const phone = document.body.classList.contains('touch') && screenH <= 520;
+      const barPx = Math.max(phone ? 32 : 72, ctx.barPx || (phone ? 56 : 128));
+      const tuck = Math.min(phone ? 12 : 28, screenH * 0.02);
       const bottomScreen = Math.min(screenH - 8, screenH - barPx + tuck);
       const bottomNdc = 1 - 2 * (bottomScreen / screenH);
-      const topCap = -0.07;
-      const want = 0.36 * 2;
+      const topCap = phone ? -0.08 : -0.07;
+      const want = (phone ? 0.4 : 0.36) * 2;
       const span = Math.max(0.2, Math.min(want, topCap - bottomNdc));
       const H = span * halfH;
       const y = bottomNdc * halfH + H * 0.5;

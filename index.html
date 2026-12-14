@@ -74,18 +74,21 @@
           <p class="kicker">LEVEL ZERO</p>
           <h2>Rotate your phone</h2>
         </div>
-        <div id="stick-zone"></div>
-        <div id="look-zone"></div>
+        <div id="stick-zone" class="touch-play"></div>
+        <div id="look-zone" class="touch-play"></div>
+        <div id="stick-ghost" class="touch-play" aria-hidden="true"><i></i></div>
         <div id="stick" hidden><i></i></div>
-        <div id="touch-buttons">
-          <button type="button" id="btn-touch-fire" data-hold="fire">Fire</button>
-          <button type="button" data-tap="KeyR">Reload</button>
-          <button type="button" data-tap="KeyE">Use</button>
-          <button type="button" id="btn-touch-ability" data-tap="KeyQ">Q</button>
+        <button type="button" id="btn-touch-pause" class="touch-play" data-tap="Escape" aria-label="Pause"><i></i></button>
+        <div id="touch-utility" class="touch-play">
           <button type="button" data-tap="KeyF">Light</button>
           <button type="button" data-tap="wheel">Weapon</button>
           <button type="button" data-tap="Tab">Map</button>
-          <button type="button" data-tap="Escape">Pause</button>
+        </div>
+        <div id="touch-cluster" class="touch-play">
+          <button type="button" class="sat" data-tap="KeyR">Reload</button>
+          <button type="button" class="sat" data-tap="KeyE">Use</button>
+          <button type="button" id="btn-touch-ability" class="sat" data-tap="KeyQ">Q</button>
+          <button type="button" id="btn-touch-fire" data-hold="fire">Fire</button>
         </div>
       </div>
       <canvas id="automap" hidden></canvas>

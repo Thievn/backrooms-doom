@@ -38,7 +38,12 @@ export function createUI() {
       toastT = setTimeout(() => el.classList.remove('show'), 2400);
     },
     setHint(text) {
-      $('hint').textContent = text;
+      const el = $('hint');
+      el.classList.remove('out');
+      el.textContent = text;
+    },
+    fadeHint() {
+      $('hint').classList.add('out');
     },
     showClass(klass) {
       const el = $('class-card');
