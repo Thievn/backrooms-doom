@@ -57,6 +57,10 @@ Sound effects generated with ElevenLabs for Thievn. These are the files in `publ
 
 The faint draft near a vent is synthesized noise in the audio engine. It is not one of the ElevenLabs files.
 
+## Music (ElevenLabs)
+
+Music generated with ElevenLabs Music for Thievn. These are the files in `public/assets/music/`, indexed by `music.json` (each entry has a file name, a loop flag, and its intended use): a low-key exploration loop, a chase loop, a heavier long-chase loop, an optional title theme, and an optional escaped sting.
+
 ## Fonts
 
 | Font | License | Source |
