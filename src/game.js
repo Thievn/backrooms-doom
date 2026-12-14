@@ -39,7 +39,7 @@ function rayCylinder(ox, oy, oz, dir, enemy) {
 }
 
 export class Game {
-  constructor({ renderer, scene, camera, post, audio, input, ui, manifest, textures }) {
+  constructor({ renderer, scene, camera, post, audio, input, ui, manifest, textures, rigs }) {
     this.renderer = renderer;
     this.scene = scene;
     this.camera = camera;
@@ -95,7 +95,7 @@ export class Game {
     this.spot.target.position.set(0, 0, -1);
     this.camera.add(this.spot.target);
 
-    this.rig = createViewRig(this.camera, manifest, textures, (def, tex) => new FramePlayer(def, tex, { soft: true }));
+    this.rig = createViewRig(this.camera, manifest, textures, (def, tex) => new FramePlayer(def, tex, { soft: true }), rigs);
     this.view = this.rig.view;
     this.models = this.rig.models;
     this.muzzle = this.rig.muzzle;
@@ -689,7 +689,7 @@ export class Game {
       p.weapon = id;
       this.gun.reloading = false;
       this.rig.idle(id);
-      this.rig.raise();
+      this.rig.raise(id);
       this.audio.play('weapon_switch', { volume: 0.45, rate: 1 });
     }
   }
@@ -706,7 +706,23 @@ export class Game {
     this.gun.reloading = true;
     this.gun.reloadT = 0;
     this.rig.reload(id);
-    this.audio.play(w.reloadSound || 'pistol_reload', { volume: 0.55, rate: w.perShell ? 1.15 : 1 });
+    if (!this.rig.hasRig?.(id)) this.audio.play(w.reloadSound || 'pistol_reload', { volume: 0.55, rate: w.perShell ? 1.15 : 1 });
+  }
+
+  onViewEvent(name) {
+    if (!name || name === 'shot') return;
+    const w = WEAPONS[this.player?.weapon] || {};
+    const cue = {
+      magOut: [w.reloadSound || 'pistol_reload', 0.45, 1.2],
+      magIn: [w.reloadSound || 'pistol_reload', 0.5, 0.92],
+      rack: ['pistol_reload', 0.42, 1.35],
+      chargingHandle: [w.reloadSound || 'rifle_reload', 0.48, 1.22],
+      pumpBack: ['shotgun_pump', 0.55, 1.02],
+      pumpForward: ['shotgun_pump', 0.38, 1.18],
+      shellIn: ['shotgun_pump', 0.34, 1.35],
+      reloadSound: [w.reloadSound || 'shotgun_pump', 0.5, 1],
+    }[name];
+    if (cue) this.audio.play(cue[0], { volume: cue[1], rate: cue[2] });
   }
 
   handleWeapon(dt, moving, aim) {
@@ -722,13 +738,14 @@ export class Game {
           if (this.player.mag[id] < w.mag && this.player.shells > 0) {
             this.player.mag[id] += 1;
             this.player.shells -= 1;
-            this.audio.play(w.reloadSound || 'shotgun_pump', { volume: 0.4, rate: 1.15 });
+            if (!this.rig.hasRig?.(id)) this.audio.play(w.reloadSound || 'shotgun_pump', { volume: 0.4, rate: 1.15 });
           }
           this.gun.reloadT = 0;
           if (this.player.mag[id] >= w.mag || this.player.shells <= 0) {
             this.gun.reloading = false;
-            this.rig.idle(id);
-          }
+            if (this.rig.hasAnim?.(id, 'pump')) this.rig.pump(id);
+            else this.rig.idle(id);
+          } else this.rig.reload(id);
         }
       } else if (this.gun.reloadT >= w.reload) {
         const need = w.mag - this.player.mag[id];
@@ -746,18 +763,18 @@ export class Game {
         this.melee(w);
         this.gun.cooldown = w.cooldown;
         this.rig.fire(id);
-        this.gun.recoil = w.kick;
+        if (!this.rig.hasRig?.(id)) this.gun.recoil = w.kick;
       } else if ((this.player.mag[id] || 0) > 0) {
         this.player.mag[id] -= 1;
         this.shoot(w, aim);
         this.gun.cooldown = w.cooldown;
         this.heard = true;
         this.rig.fire(id);
-        this.gun.recoil = w.kick;
+        if (!this.rig.hasRig?.(id)) this.gun.recoil = w.kick;
         this.gun.flash = 0.045;
         this.muzzleLight.intensity = w.pellets > 1 ? 14 : 9;
         this.audio.play(w.fireSound || 'pistol_fire', { volume: w.pellets > 1 ? 0.85 : 0.62, rate: 0.96 + Math.random() * 0.07 });
-        if (id === 'shotgun' || id === 'sawedoff') this.audio.play('shotgun_pump', { volume: 0.45, rate: 1 });
+        if (!this.rig.hasRig?.(id) && (id === 'shotgun' || id === 'sawedoff')) this.audio.play('shotgun_pump', { volume: 0.45, rate: 1 });
       } else if (w.ammo && this.player[w.ammo] > 0) this.tryReload();
       else {
         this.audio.play('dry_fire', { volume: 0.5 });
@@ -1093,7 +1110,8 @@ export class Game {
     this.camera.position.set(p.x, eye, p.z);
     this.camera.rotation.order = 'YXZ';
     this.camera.rotation.y = p.yaw;
-    this.camera.rotation.x = p.pitch - this.gun.recoil * 0.85;
+    const rigged = this.rig.hasRig?.(p.weapon);
+    this.camera.rotation.x = p.pitch - (rigged ? 0 : this.gun.recoil * 0.85);
     this.camera.rotation.z = moving ? Math.cos(this.gun.bob * 0.5) * 0.008 : 0;
     const base = this.settings?.fov || 82;
     const target = base + (sprint && moving ? 5 : 0) - (aim ? 8 : 0);
@@ -1130,6 +1148,7 @@ export class Game {
       mag: this.player.mag[id] || 0,
       flash: this.gun.flash,
       visible: true,
+      onEvent: (name) => this.onViewEvent(name),
     });
   }
 
@@ -1646,18 +1665,16 @@ export class Game {
         game.beginWin();
       },
       god(v = true) { game.god = v; },
-      pose(id = 'pistol', anim = 'idle') {
+      pose(id = 'pistol', anim = 'idle', time = 0) {
         const p = game.player;
         p.weapon = id;
         p.unlocked[id] = true;
         game.ui.setHint('');
-        game.gun.reloading = anim === 'reload';
-        game.gun.reloadT = anim === 'reload' ? 0.15 : 0;
+        game.gun.reloading = false;
+        game.gun.recoil = 0;
         game.gun.flash = anim === 'fire' ? 0.05 : 0;
         game.muzzleLight.intensity = anim === 'fire' ? 11 : 0;
-        if (anim === 'fire') game.rig.fire(id);
-        else if (anim === 'reload') game.rig.reload(id);
-        else game.rig.idle(id);
+        game.rig.hold(id, anim, time);
         game.syncView(0.016, false, false, false);
       },
     };

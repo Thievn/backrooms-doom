@@ -188,7 +188,7 @@ async function boot() {
   const manifestRes = await fetch(`${import.meta.env.BASE_URL}assets/manifest.json`);
   if (!manifestRes.ok) throw new Error('manifest missing');
   const manifest = await manifestRes.json();
-  const { textures, buffers, loops, music } = await loadAll(manifest, audio.ctx, (p, label) => {
+  const { textures, buffers, loops, music, rigs } = await loadAll(manifest, audio.ctx, (p, label) => {
     ui.setLoad(0.08 + p * 0.9, label.split('/').pop());
   });
   for (const tex of Object.values(textures)) {
@@ -204,7 +204,7 @@ async function boot() {
   document.querySelectorAll('button').forEach((button) => {
     button.addEventListener('mouseenter', () => audio.play('ui_hover', { volume: 0.2 }));
   });
-  game = new Game({ renderer, scene, camera, post, audio, input, ui, manifest, textures });
+  game = new Game({ renderer, scene, camera, post, audio, input, ui, manifest, textures, rigs });
   game.applySettings(settings);
   game.bootTitle();
   if (params.has('debug') || import.meta.env.DEV) game.attachDebug();

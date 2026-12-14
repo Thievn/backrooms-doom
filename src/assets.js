@@ -85,7 +85,36 @@ export async function loadAll(manifest, audioCtx, onProgress) {
     tick(id || entry.file);
   }));
 
-  return { textures, buffers, loops, music };
+  const rigs = {};
+  await Promise.all(Object.entries(manifest.weapons).map(async ([id, def]) => {
+    if (!def.rig) return;
+    try {
+      const res = await fetch(assetUrl(`assets/${def.rig}`));
+      if (!res.ok) throw new Error(`Missing rig ${def.rig}`);
+      const rig = await res.json();
+      const base = def.rig.replace(/[^/]+$/, '');
+      const images = {};
+      await Promise.all((rig.layers || []).map(async (layer) => {
+        const img = await loadImage(assetUrl(`assets/${base}${layer.file}`));
+        images[layer.name] = img;
+      }));
+      if (!Object.keys(images).length) throw new Error(`No layers for ${id}`);
+      rigs[id] = { rig, images };
+    } catch (err) {
+      console.warn(err);
+    }
+  }));
+
+  return { textures, buffers, loops, music, rigs };
+}
+
+function loadImage(url) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => resolve(img);
+    img.onerror = () => reject(new Error(`Missing image ${url}`));
+    img.src = url;
+  });
 }
 
 export function attachMusic(audio, tracks) {

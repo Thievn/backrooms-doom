@@ -40,129 +40,250 @@
   },
   "weapons": {
     "pistol": {
-      "sheet": "sprites/weapons/pistol.png",
-      "frameWidth": 113,
-      "frameHeight": 93,
-      "columns": 5,
+      "sheet": "weapons/pistol/sheets/view.png",
+      "frameWidth": 256,
+      "frameHeight": 192,
+      "columns": 8,
       "filter": "nearest",
+      "rig": "weapons/pistol/rig.json",
       "animations": {
         "idle": {
           "frames": [
-            0
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
           ],
-          "fps": 1,
+          "fps": 3.333,
           "loop": true
         },
         "fire": {
           "frames": [
-            1,
-            2,
-            3
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14
           ],
-          "fps": 16,
+          "fps": 20,
           "loop": false,
           "next": "idle"
         },
         "reload": {
           "frames": [
-            4,
-            0
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36
           ],
-          "fps": 6,
+          "fps": 20,
           "loop": false,
           "next": "idle"
         },
         "raise": {
           "frames": [
-            4,
-            0
+            37,
+            38,
+            39,
+            40,
+            41
           ],
-          "fps": 10,
+          "fps": 20,
           "loop": false,
           "next": "idle"
         }
       }
     },
     "shotgun": {
-      "sheet": "sprites/weapons/shotgun.png",
-      "frameWidth": 189,
-      "frameHeight": 144,
-      "columns": 5,
+      "sheet": "weapons/shotgun/sheets/view.png",
+      "frameWidth": 256,
+      "frameHeight": 192,
+      "columns": 8,
       "filter": "nearest",
+      "rig": "weapons/shotgun/rig.json",
       "animations": {
         "idle": {
           "frames": [
-            0
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
           ],
-          "fps": 1,
+          "fps": 3.077,
           "loop": true
         },
         "fire": {
           "frames": [
-            1,
-            2,
-            3,
-            4
+            8,
+            9,
+            10,
+            11,
+            12,
+            13
           ],
-          "fps": 16,
+          "fps": 22.727,
+          "loop": false,
+          "next": "idle"
+        },
+        "pump": {
+          "frames": [
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24
+          ],
+          "fps": 20,
           "loop": false,
           "next": "idle"
         },
         "reload": {
           "frames": [
-            4,
-            0
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35
           ],
-          "fps": 6,
+          "fps": 20.833,
           "loop": false,
           "next": "idle"
         },
         "raise": {
           "frames": [
-            4,
-            0
+            36,
+            37,
+            38,
+            39,
+            40
           ],
-          "fps": 10,
+          "fps": 20,
           "loop": false,
           "next": "idle"
         }
       }
     },
     "rifle": {
-      "sheet": "sprites/weapons/rifle.png",
-      "frameWidth": 621,
-      "frameHeight": 321,
-      "columns": 3,
+      "sheet": "weapons/rifle/sheets/view.png",
+      "frameWidth": 256,
+      "frameHeight": 192,
+      "columns": 8,
       "filter": "nearest",
+      "rig": "weapons/rifle/rig.json",
       "animations": {
         "idle": {
           "frames": [
-            0
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
           ],
-          "fps": 1,
+          "fps": 3.077,
           "loop": true
         },
         "fire": {
           "frames": [
-            1
+            8,
+            9,
+            10,
+            11
           ],
-          "fps": 18,
+          "fps": 25,
           "loop": false,
           "next": "idle"
         },
         "reload": {
           "frames": [
-            0
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43
           ],
-          "fps": 2,
+          "fps": 20,
           "loop": false,
           "next": "idle"
         },
         "raise": {
           "frames": [
-            0
+            44,
+            45,
+            46,
+            47,
+            48
           ],
-          "fps": 8,
+          "fps": 20,
           "loop": false,
           "next": "idle"
         }
@@ -204,45 +325,84 @@
       }
     },
     "sawedoff": {
-      "sheet": "sprites/weapons/shotgun.png",
-      "frameWidth": 189,
-      "frameHeight": 144,
-      "columns": 5,
+      "sheet": "weapons/sawedoff/sheets/view.png",
+      "frameWidth": 256,
+      "frameHeight": 192,
+      "columns": 8,
       "filter": "nearest",
+      "rig": "weapons/sawedoff/rig.json",
       "animations": {
         "idle": {
           "frames": [
-            0
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
           ],
-          "fps": 1,
+          "fps": 3.2,
           "loop": true
         },
         "fire": {
           "frames": [
-            1,
-            2,
-            3,
-            4
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14
           ],
-          "fps": 16,
+          "fps": 18.75,
           "loop": false,
           "next": "idle"
         },
         "reload": {
           "frames": [
-            4,
-            0
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41
           ],
-          "fps": 6,
+          "fps": 15.294,
           "loop": false,
           "next": "idle"
         },
         "raise": {
           "frames": [
-            4,
-            0
+            42,
+            43,
+            44,
+            45,
+            46
           ],
-          "fps": 10,
+          "fps": 20,
           "loop": false,
           "next": "idle"
         }
@@ -250,45 +410,85 @@
       "world": "sprites/weapons/world/sawedoff.png"
     },
     "autoshotgun": {
-      "sheet": "sprites/weapons/shotgun.png",
-      "frameWidth": 189,
-      "frameHeight": 144,
-      "columns": 5,
+      "sheet": "weapons/shotgun/sheets/view.png",
+      "frameWidth": 256,
+      "frameHeight": 192,
+      "columns": 8,
       "filter": "nearest",
+      "rig": "weapons/shotgun/rig.json",
       "animations": {
         "idle": {
           "frames": [
-            0
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
           ],
-          "fps": 1,
+          "fps": 3.077,
           "loop": true
         },
         "fire": {
           "frames": [
-            1,
-            2,
-            3,
-            4
+            8,
+            9,
+            10,
+            11,
+            12,
+            13
           ],
-          "fps": 16,
+          "fps": 22.727,
+          "loop": false,
+          "next": "idle"
+        },
+        "pump": {
+          "frames": [
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24
+          ],
+          "fps": 20,
           "loop": false,
           "next": "idle"
         },
         "reload": {
           "frames": [
-            4,
-            0
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35
           ],
-          "fps": 6,
+          "fps": 20.833,
           "loop": false,
           "next": "idle"
         },
         "raise": {
           "frames": [
-            4,
-            0
+            36,
+            37,
+            38,
+            39,
+            40
           ],
-          "fps": 10,
+          "fps": 20,
           "loop": false,
           "next": "idle"
         }
@@ -296,40 +496,75 @@
       "world": "sprites/weapons/world/autoshotgun.png"
     },
     "smg": {
-      "sheet": "sprites/weapons/rifle.png",
-      "frameWidth": 621,
-      "frameHeight": 321,
-      "columns": 3,
+      "sheet": "weapons/smg/sheets/view.png",
+      "frameWidth": 256,
+      "frameHeight": 192,
+      "columns": 8,
       "filter": "nearest",
+      "rig": "weapons/smg/rig.json",
       "animations": {
         "idle": {
           "frames": [
-            0
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
           ],
-          "fps": 1,
+          "fps": 3.2,
           "loop": true
         },
         "fire": {
           "frames": [
-            1
+            8,
+            9,
+            10,
+            11
           ],
-          "fps": 18,
+          "fps": 33.333,
           "loop": false,
           "next": "idle"
         },
         "reload": {
           "frames": [
-            0
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31,
+            32
           ],
-          "fps": 2,
+          "fps": 14.815,
           "loop": false,
           "next": "idle"
         },
         "raise": {
           "frames": [
-            0
+            33,
+            34,
+            35,
+            36,
+            37
           ],
-          "fps": 8,
+          "fps": 20,
           "loop": false,
           "next": "idle"
         }
@@ -337,44 +572,72 @@
       "world": "sprites/weapons/world/smg.png"
     },
     "nailgun": {
-      "sheet": "sprites/weapons/pistol.png",
-      "frameWidth": 113,
-      "frameHeight": 93,
-      "columns": 5,
+      "sheet": "weapons/nailgun/sheets/view.png",
+      "frameWidth": 256,
+      "frameHeight": 192,
+      "columns": 8,
       "filter": "nearest",
+      "rig": "weapons/nailgun/rig.json",
       "animations": {
         "idle": {
           "frames": [
-            0
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
           ],
-          "fps": 1,
+          "fps": 3.2,
           "loop": true
         },
         "fire": {
           "frames": [
-            1,
-            2,
-            3
+            8,
+            9,
+            10,
+            11
           ],
-          "fps": 16,
+          "fps": 25,
           "loop": false,
           "next": "idle"
         },
         "reload": {
           "frames": [
-            4,
-            0
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29
           ],
-          "fps": 6,
+          "fps": 14.783,
           "loop": false,
           "next": "idle"
         },
         "raise": {
           "frames": [
-            4,
-            0
+            30,
+            31,
+            32,
+            33,
+            34
           ],
-          "fps": 10,
+          "fps": 20,
           "loop": false,
           "next": "idle"
         }
@@ -382,45 +645,79 @@
       "world": "sprites/weapons/world/nailgun.png"
     },
     "flare": {
-      "sheet": "sprites/weapons/shotgun.png",
-      "frameWidth": 189,
-      "frameHeight": 144,
-      "columns": 5,
+      "sheet": "weapons/flare/sheets/view.png",
+      "frameWidth": 256,
+      "frameHeight": 192,
+      "columns": 8,
       "filter": "nearest",
+      "rig": "weapons/flare/rig.json",
       "animations": {
         "idle": {
           "frames": [
-            0
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
           ],
-          "fps": 1,
+          "fps": 3.2,
           "loop": true
         },
         "fire": {
           "frames": [
-            1,
-            2,
-            3,
-            4
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16
           ],
-          "fps": 16,
+          "fps": 20,
           "loop": false,
           "next": "idle"
         },
         "reload": {
           "frames": [
-            4,
-            0
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36
           ],
-          "fps": 6,
+          "fps": 15.2,
           "loop": false,
           "next": "idle"
         },
         "raise": {
           "frames": [
-            4,
-            0
+            37,
+            38,
+            39,
+            40,
+            41
           ],
-          "fps": 10,
+          "fps": 20,
           "loop": false,
           "next": "idle"
         }

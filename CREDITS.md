@@ -21,8 +21,9 @@ Walls are tinted in-game (mono-yellow on Level 0, dimmer on Level 1). The photog
 
 | Use | Author | License | Source |
 | --- | --- | --- | --- |
-| Rifle viewmodel | Zenghost | CC0 | https://opengameart.org/content/armas-para-fps-baseados-em-sprites |
-| Pistol, shotgun, and fist viewmodels | Ragnar Random (drawn with Quaternius low-poly guns as reference) | CC0 | https://opengameart.org/content/fps-weapon-sprites |
+| Fist viewmodel | Ragnar Random (drawn with Quaternius low-poly guns as reference) | CC0 | https://opengameart.org/content/fps-weapon-sprites |
+
+The pistol, shotgun, rifle, and rare-gun viewmodels in `public/assets/weapons/` are layered pixel cutouts made for this project. The older CC0 sheets under `public/assets/sprites/weapons/` are no longer the first-person guns. The rifle sheet there is still Zenghost, CC0 (https://opengameart.org/content/armas-para-fps-baseados-em-sprites), and the pistol and shotgun sheets are still Ragnar Random, CC0.
 | Hound (`hindring`) | Nmn | CC0 | https://opengameart.org/content/monster-mutant-for-fps-game |
 | Howler (`bmonkey`) | Nmn | CC0 | https://opengameart.org/content/monster-close-combat-mutant-for-fps-game-using-sprites |
 | Smiler | Ragnar Random (`demonario`), regraded in this project to a dark body and a bright face | CC0 | https://opengameart.org/content/fps-monster-enemies |
