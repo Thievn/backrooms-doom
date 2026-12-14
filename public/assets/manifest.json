@@ -1,0 +1,711 @@
+{
+  "version": 1,
+  "materials": {
+    "wall": {
+      "map": "textures/wall_Color.jpg",
+      "normalMap": "textures/wall_NormalGL.jpg",
+      "roughnessMap": "textures/wall_Roughness.jpg"
+    },
+    "carpet": {
+      "map": "textures/carpet_Color.jpg",
+      "normalMap": "textures/carpet_NormalGL.jpg",
+      "roughnessMap": "textures/carpet_Roughness.jpg",
+      "aoMap": "textures/carpet_AmbientOcclusion.jpg"
+    },
+    "ceiling": {
+      "map": "textures/ceiling_Color.jpg",
+      "normalMap": "textures/ceiling_NormalGL.jpg",
+      "roughnessMap": "textures/ceiling_Roughness.jpg",
+      "aoMap": "textures/ceiling_AmbientOcclusion.jpg"
+    },
+    "metal": {
+      "map": "textures/metal_Color.jpg",
+      "normalMap": "textures/metal_NormalGL.jpg",
+      "roughnessMap": "textures/metal_Roughness.jpg"
+    },
+    "cardboard": {
+      "map": "textures/cardboard_Color.jpg",
+      "normalMap": "textures/cardboard_NormalGL.jpg",
+      "roughnessMap": "textures/cardboard_Roughness.jpg"
+    },
+    "concrete": {
+      "map": "textures/concrete_Color.jpg",
+      "normalMap": "textures/concrete_NormalGL.jpg",
+      "roughnessMap": "textures/concrete_Roughness.jpg"
+    }
+  },
+  "fx": {
+    "glow": "fx/glow.png",
+    "muzzle": "fx/muzzle.png"
+  },
+  "weapons": {
+    "pistol": {
+      "sheet": "sprites/weapons/pistol.png",
+      "frameWidth": 594,
+      "frameHeight": 448,
+      "columns": 3,
+      "filter": "linear",
+      "animations": {
+        "idle": {
+          "frames": [
+            0
+          ],
+          "fps": 1,
+          "loop": true
+        },
+        "fire": {
+          "frames": [
+            1
+          ],
+          "fps": 14,
+          "loop": false,
+          "next": "idle"
+        },
+        "aim": {
+          "frames": [
+            2
+          ],
+          "fps": 1,
+          "loop": true
+        },
+        "reload": {
+          "frames": [
+            0
+          ],
+          "fps": 1,
+          "loop": false,
+          "next": "idle"
+        }
+      }
+    },
+    "shotgun": {
+      "sheet": "sprites/weapons/shotgun.png",
+      "frameWidth": 379,
+      "frameHeight": 288,
+      "columns": 5,
+      "filter": "linear",
+      "animations": {
+        "idle": {
+          "frames": [
+            0
+          ],
+          "fps": 1,
+          "loop": true
+        },
+        "fire": {
+          "frames": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "fps": 18,
+          "loop": false,
+          "next": "idle"
+        },
+        "reload": {
+          "frames": [
+            4,
+            0
+          ],
+          "fps": 4,
+          "loop": false,
+          "next": "idle"
+        }
+      }
+    },
+    "rifle": {
+      "sheet": "sprites/weapons/rifle.png",
+      "frameWidth": 721,
+      "frameHeight": 621,
+      "columns": 3,
+      "filter": "linear",
+      "animations": {
+        "idle": {
+          "frames": [
+            0
+          ],
+          "fps": 1,
+          "loop": true
+        },
+        "fire": {
+          "frames": [
+            1
+          ],
+          "fps": 16,
+          "loop": false,
+          "next": "idle"
+        },
+        "aim": {
+          "frames": [
+            2
+          ],
+          "fps": 1,
+          "loop": true
+        },
+        "reload": {
+          "frames": [
+            0
+          ],
+          "fps": 1,
+          "loop": false,
+          "next": "idle"
+        }
+      }
+    },
+    "fist": {
+      "sheet": "sprites/weapons/fist.png",
+      "frameWidth": 366,
+      "frameHeight": 243,
+      "columns": 3,
+      "filter": "linear",
+      "animations": {
+        "idle": {
+          "frames": [
+            0
+          ],
+          "fps": 1,
+          "loop": true
+        },
+        "fire": {
+          "frames": [
+            1,
+            2,
+            0
+          ],
+          "fps": 12,
+          "loop": false,
+          "next": "idle"
+        }
+      }
+    }
+  },
+  "enemies": {
+    "hound": {
+      "sheet": "sprites/enemies/hound.png",
+      "frameWidth": 96,
+      "frameHeight": 74,
+      "columns": 8,
+      "filter": "nearest",
+      "worldHeight": 1.62,
+      "anchor": "bottom",
+      "directions": 8,
+      "animations": {
+        "idle": {
+          "fps": 4,
+          "loop": true,
+          "perDirection": [
+            [
+              0
+            ],
+            [
+              1
+            ],
+            [
+              2
+            ],
+            [
+              3
+            ],
+            [
+              4
+            ],
+            [
+              3
+            ],
+            [
+              2
+            ],
+            [
+              1
+            ]
+          ],
+          "flipDirection": [
+            false,
+            false,
+            false,
+            false,
+            false,
+            true,
+            true,
+            true
+          ]
+        },
+        "walk": {
+          "fps": 10,
+          "loop": true,
+          "perDirection": [
+            [
+              5,
+              10,
+              15,
+              20,
+              25,
+              30
+            ],
+            [
+              6,
+              11,
+              16,
+              21,
+              26,
+              31
+            ],
+            [
+              7,
+              12,
+              17,
+              22,
+              27,
+              32
+            ],
+            [
+              8,
+              13,
+              18,
+              23,
+              28,
+              33
+            ],
+            [
+              9,
+              14,
+              19,
+              24,
+              29,
+              34
+            ],
+            [
+              8,
+              13,
+              18,
+              23,
+              28,
+              33
+            ],
+            [
+              7,
+              12,
+              17,
+              22,
+              27,
+              32
+            ],
+            [
+              6,
+              11,
+              16,
+              21,
+              26,
+              31
+            ]
+          ],
+          "flipDirection": [
+            false,
+            false,
+            false,
+            false,
+            false,
+            true,
+            true,
+            true
+          ]
+        },
+        "attack": {
+          "fps": 8,
+          "loop": false,
+          "perDirection": [
+            [
+              35
+            ],
+            [
+              36
+            ],
+            [
+              37
+            ],
+            [
+              38
+            ],
+            [
+              39
+            ],
+            [
+              38
+            ],
+            [
+              37
+            ],
+            [
+              36
+            ]
+          ],
+          "flipDirection": [
+            false,
+            false,
+            false,
+            false,
+            false,
+            true,
+            true,
+            true
+          ]
+        },
+        "pain": {
+          "fps": 8,
+          "loop": false,
+          "perDirection": [
+            [
+              0
+            ],
+            [
+              1
+            ],
+            [
+              2
+            ],
+            [
+              3
+            ],
+            [
+              4
+            ],
+            [
+              3
+            ],
+            [
+              2
+            ],
+            [
+              1
+            ]
+          ],
+          "flipDirection": [
+            false,
+            false,
+            false,
+            false,
+            false,
+            true,
+            true,
+            true
+          ]
+        },
+        "death": {
+          "fps": 9,
+          "loop": false,
+          "frames": [
+            40,
+            41,
+            42,
+            43,
+            44,
+            45
+          ]
+        }
+      }
+    },
+    "howler": {
+      "sheet": "sprites/enemies/howler.png",
+      "frameWidth": 94,
+      "frameHeight": 66,
+      "columns": 8,
+      "filter": "nearest",
+      "worldHeight": 1.95,
+      "anchor": "bottom",
+      "directions": 8,
+      "animations": {
+        "idle": {
+          "fps": 4,
+          "loop": true,
+          "perDirection": [
+            [
+              0
+            ],
+            [
+              1
+            ],
+            [
+              2
+            ],
+            [
+              3
+            ],
+            [
+              4
+            ],
+            [
+              3
+            ],
+            [
+              2
+            ],
+            [
+              1
+            ]
+          ],
+          "flipDirection": [
+            false,
+            false,
+            false,
+            false,
+            false,
+            true,
+            true,
+            true
+          ]
+        },
+        "walk": {
+          "fps": 9,
+          "loop": true,
+          "perDirection": [
+            [
+              5,
+              10,
+              15,
+              20
+            ],
+            [
+              6,
+              11,
+              16,
+              21
+            ],
+            [
+              7,
+              12,
+              17,
+              22
+            ],
+            [
+              8,
+              13,
+              18,
+              23
+            ],
+            [
+              9,
+              14,
+              19,
+              24
+            ],
+            [
+              8,
+              13,
+              18,
+              23
+            ],
+            [
+              7,
+              12,
+              17,
+              22
+            ],
+            [
+              6,
+              11,
+              16,
+              21
+            ]
+          ],
+          "flipDirection": [
+            false,
+            false,
+            false,
+            false,
+            false,
+            true,
+            true,
+            true
+          ]
+        },
+        "attack": {
+          "fps": 10,
+          "loop": false,
+          "perDirection": [
+            [
+              25,
+              33,
+              41
+            ],
+            [
+              26,
+              34,
+              42
+            ],
+            [
+              27,
+              35,
+              43
+            ],
+            [
+              28,
+              36,
+              44
+            ],
+            [
+              29,
+              37,
+              45
+            ],
+            [
+              30,
+              38,
+              46
+            ],
+            [
+              31,
+              39,
+              47
+            ],
+            [
+              32,
+              40,
+              48
+            ]
+          ]
+        },
+        "pain": {
+          "fps": 8,
+          "loop": false,
+          "perDirection": [
+            [
+              49
+            ],
+            [
+              50
+            ],
+            [
+              51
+            ],
+            [
+              52
+            ],
+            [
+              53
+            ],
+            [
+              52
+            ],
+            [
+              51
+            ],
+            [
+              50
+            ]
+          ],
+          "flipDirection": [
+            false,
+            false,
+            false,
+            false,
+            false,
+            true,
+            true,
+            true
+          ]
+        },
+        "death": {
+          "fps": 8,
+          "loop": false,
+          "frames": [
+            54,
+            55,
+            56,
+            57,
+            58,
+            59
+          ]
+        }
+      }
+    },
+    "smiler": {
+      "sheet": "sprites/enemies/smiler.png",
+      "frameWidth": 90,
+      "frameHeight": 96,
+      "columns": 6,
+      "filter": "nearest",
+      "worldHeight": 2.25,
+      "anchor": "bottom",
+      "directions": 1,
+      "animations": {
+        "idle": {
+          "fps": 6,
+          "loop": true,
+          "frames": [
+            0,
+            1,
+            2,
+            3
+          ]
+        },
+        "walk": {
+          "fps": 8,
+          "loop": true,
+          "frames": [
+            0,
+            1,
+            2,
+            3
+          ]
+        },
+        "attack": {
+          "fps": 10,
+          "loop": false,
+          "frames": [
+            4,
+            5,
+            6
+          ]
+        },
+        "pain": {
+          "fps": 10,
+          "loop": false,
+          "frames": [
+            7,
+            8
+          ]
+        },
+        "death": {
+          "fps": 8,
+          "loop": false,
+          "frames": [
+            9,
+            10,
+            11
+          ]
+        }
+      }
+    }
+  },
+  "audio": {
+    "pistol": "audio/pistol.ogg",
+    "shotgun": "audio/shotgun.ogg",
+    "rifle": "audio/rifle.ogg",
+    "dryfire": "audio/dryfire.ogg",
+    "reload": "audio/reload.ogg",
+    "melee": "audio/melee.ogg",
+    "pickup": "audio/pickup.ogg",
+    "keycard": "audio/keycard.ogg",
+    "hurt": "audio/hurt.ogg",
+    "death": "audio/death.ogg",
+    "door": "audio/door.ogg",
+    "flashlight": "audio/flashlight.ogg",
+    "almond": "audio/almond.ogg",
+    "ui": "audio/ui.ogg",
+    "weapon_up": "audio/weapon_up.ogg",
+    "foot1": "audio/foot1.ogg",
+    "foot2": "audio/foot2.ogg",
+    "foot3": "audio/foot3.ogg",
+    "foot4": "audio/foot4.ogg",
+    "hound": "audio/hound.ogg",
+    "hound_attack": "audio/hound_attack.ogg",
+    "hound_die": "audio/hound_die.ogg",
+    "howler": "audio/howler.ogg",
+    "howler_scream": "audio/howler_scream.ogg",
+    "howler_die": "audio/howler_die.ogg",
+    "smiler": "audio/smiler.ogg",
+    "smiler_attack": "audio/smiler_attack.ogg",
+    "smiler_die": "audio/smiler_die.ogg"
+  }
+}

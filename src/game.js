@@ -1,0 +1,994 @@
+import * as THREE from 'three';
+import { LEVELS, PLAYER, WEAPONS, CARD_COLORS } from './balance.js';
+import { generateLevel, cellCenter, worldToCell, castWall, randomSeed } from './maze.js';
+import { buildWorld } from './world.js';
+import { createEnemies, updateEnemies, damageEnemy } from './enemies.js';
+import { createPickups } from './pickups.js';
+import { FramePlayer } from './sprites.js';
+import { loadBest, saveBest, pixelRatioFor } from './settings.js';
+
+const GUNS = ['pistol', 'shotgun', 'rifle'];
+
+function clamp(v, a, b) {
+  return Math.max(a, Math.min(b, v));
+}
+
+function fmtTime(t) {
+  const s = Math.max(0, Math.floor(t));
+  return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+}
+
+function rayCylinder(ox, oy, oz, dir, enemy) {
+  const rx = ox - enemy.x;
+  const rz = oz - enemy.z;
+  const a = dir.x * dir.x + dir.z * dir.z;
+  if (a < 1e-5) return null;
+  const b = 2 * (rx * dir.x + rz * dir.z);
+  const c = rx * rx + rz * rz - enemy.stats.radius * enemy.stats.radius;
+  const disc = b * b - 4 * a * c;
+  if (disc < 0) return null;
+  const t = (-b - Math.sqrt(disc)) / (2 * a);
+  if (t < 0.15) return null;
+  const y = oy + dir.y * t;
+  if (y < 0.08 || y > enemy.stats.height + 0.25) return null;
+  return t;
+}
+
+export class Game {
+  constructor({ renderer, scene, camera, post, audio, input, ui, manifest, textures }) {
+    this.renderer = renderer;
+    this.scene = scene;
+    this.camera = camera;
+    this.post = post;
+    this.audio = audio;
+    this.input = input;
+    this.ui = ui;
+    this.manifest = manifest;
+    this.textures = textures;
+    this.settings = null;
+    this.state = 'boot';
+    this.levelIndex = 0;
+    this.seed = 1;
+    this.level = null;
+    this.world = null;
+    this.player = null;
+    this.enemies = [];
+    this.enemyRoot = new THREE.Group();
+    this.scene.add(this.enemyRoot);
+    this.pickups = null;
+    this.time = 0;
+    this.kills = 0;
+    this.elapsed = 0;
+    this.damage = 0;
+    this.hitMark = 0;
+    this.heard = false;
+    this.lockMsg = 0;
+    this.step = 0;
+    this.stepN = 0;
+    this.heart = 1;
+    this.deathT = 0;
+    this.winT = 0;
+    this.hintT = 16;
+    this.toldLight = false;
+    this.lastGun = 'pistol';
+    this.god = false;
+    this.gun = { cooldown: 0, reloading: false, reloadT: 0, recoil: 0, swayX: 0, swayY: 0, bob: 0, flash: 0 };
+    this.visited = null;
+    this._tmp = new THREE.Vector3();
+
+    this.hemi = new THREE.HemisphereLight(0x8d8158, 0x1a140c, 0.22);
+    this.scene.add(this.hemi);
+    this.points = [];
+    for (let i = 0; i < 4; i++) {
+      const l = new THREE.PointLight(0xfff1cc, 0, 14, 2);
+      this.scene.add(l);
+      this.points.push(l);
+    }
+    this.exitLight = new THREE.PointLight(0xff4428, 0, 10, 2);
+    this.scene.add(this.exitLight);
+    this.spot = new THREE.SpotLight(0xfff6e2, 0, 18, 0.58, 0.48, 1.35);
+    this.camera.add(this.spot);
+    this.spot.target.position.set(0, 0, -1);
+    this.camera.add(this.spot.target);
+
+    this.view = new THREE.Group();
+    this.camera.add(this.view);
+    this.models = {};
+    for (const [id, def] of Object.entries(manifest.weapons)) {
+      const frames = new FramePlayer(def, textures[def.sheet], { soft: true });
+      const aspect = def.frameWidth / def.frameHeight;
+      const mesh = new THREE.Mesh(new THREE.PlaneGeometry(aspect, 1), frames.mat);
+      mesh.frustumCulled = false;
+      mesh.renderOrder = 20;
+      mesh.visible = false;
+      frames.set('idle', true);
+      this.view.add(mesh);
+      this.models[id] = { frames, mesh };
+    }
+    const mtex = textures[manifest.fx.muzzle].clone();
+    mtex.colorSpace = THREE.SRGBColorSpace;
+    this.muzzle = new THREE.Mesh(
+      new THREE.PlaneGeometry(0.42, 0.42),
+      new THREE.MeshBasicMaterial({
+        map: mtex,
+        transparent: true,
+        blending: THREE.AdditiveBlending,
+        depthTest: false,
+        depthWrite: false,
+        toneMapped: false,
+      }),
+    );
+    this.muzzle.visible = false;
+    this.muzzle.renderOrder = 21;
+    this.muzzle.frustumCulled = false;
+    this.view.add(this.muzzle);
+    this.scene.add(this.camera);
+
+    this.camera.rotation.order = 'YXZ';
+    this.camera.fov = 82;
+    this.camera.near = 0.08;
+    this.camera.far = 90;
+
+    input.onLockChange = (locked) => {
+      if (!locked && this.state === 'playing') this.pause();
+    };
+  }
+
+  applySettings(settings) {
+    this.settings = settings;
+    this.audio.setVolumes(settings.volume, settings.sfx);
+    const u = this.post.uniforms;
+    if (settings.quality === 'low') {
+      u.grain.value = 0.02;
+      u.vignette.value = 0.45;
+    } else if (settings.quality === 'high') {
+      u.grain.value = 0.055;
+      u.vignette.value = 0.66;
+    } else {
+      u.grain.value = 0.04;
+      u.vignette.value = 0.6;
+    }
+    this.baseGrain = u.grain.value;
+    this.resize();
+  }
+
+  resize() {
+    const pr = pixelRatioFor(this.settings?.quality || 'medium');
+    this.renderer.setPixelRatio(pr);
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+    this.renderer.setSize(w, h, false);
+    this.camera.aspect = w / Math.max(1, h);
+    this.camera.updateProjectionMatrix();
+    const buf = this.renderer.getDrawingBufferSize(new THREE.Vector2());
+    this.post.setSize(buf.x, buf.y);
+    const map = document.getElementById('automap');
+    if (map) {
+      map.width = Math.min(920, Math.floor(w * 0.86));
+      map.height = Math.min(680, Math.floor(h * 0.78));
+    }
+  }
+
+  bootTitle() {
+    this.openLevel(7, 0, null, 'title');
+    this.ui.show('title');
+    this.ui.setBest(loadBest());
+    this.view.visible = false;
+  }
+
+  openLevel(seed, index, carry, mode) {
+    this.levelIndex = index;
+    this.seed = seed;
+    this.level = generateLevel(seed, LEVELS[index]);
+    if (this.world) this.world.dispose();
+    if (this.pickups) {
+      this.scene.remove(this.pickups.root);
+      this.pickups.root.traverse((o) => o.geometry?.dispose());
+    }
+    this.enemyRoot.clear();
+    const spec = this.level.spec;
+    this.world = buildWorld(this.scene, this.level, {
+      glow: this.textures[this.manifest.fx.glow],
+    }, {
+      wall: this.manifest.materials.wall && this.maps(this.manifest.materials.wall),
+      carpet: this.maps(this.manifest.materials.carpet),
+      ceiling: this.maps(this.manifest.materials.ceiling),
+      metal: this.maps(this.manifest.materials.metal),
+      cardboard: this.maps(this.manifest.materials.cardboard),
+      concrete: this.maps(this.manifest.materials.concrete),
+    });
+    this.textures.glow = this.textures[this.manifest.fx.glow];
+    this.hemi.color.setHex(spec.hemiSky);
+    this.hemi.groundColor.setHex(spec.hemiGround);
+    this.hemi.intensity = spec.red ? 0.18 : 0.28;
+    this.scene.fog = new THREE.FogExp2(spec.fog, spec.fogDensity);
+    this.scene.background = new THREE.Color(spec.fog);
+    this.post.uniforms.grade.value.set(spec.red ? 1.15 : 1.05, spec.red ? 0.78 : 1.01, spec.red ? 0.72 : 0.9);
+    this.enemies = createEnemies(this.level, this.manifest, this.textures);
+    for (const e of this.enemies) this.enemyRoot.add(e.mesh);
+    this.pickups = createPickups(this.level, this.textures, this.manifest);
+    this.scene.add(this.pickups.root);
+    this.visited = new Uint8Array(this.level.W * this.level.H);
+    const start = cellCenter(this.level, this.level.start.x, this.level.start.y);
+    this.player = {
+      x: start.x,
+      z: start.z,
+      yaw: this.level.yaw,
+      pitch: 0,
+      health: carry?.health ?? PLAYER.health,
+      armor: carry?.armor ?? 0,
+      sanity: carry?.sanity ?? PLAYER.sanity,
+      battery: carry?.battery ?? 76,
+      lightOn: false,
+      bullets: carry?.bullets ?? 48,
+      shells: carry?.shells ?? 0,
+      mag: carry?.mag ? { ...carry.mag } : { pistol: 12, shotgun: 0, rifle: 0 },
+      unlocked: carry?.unlocked ? { ...carry.unlocked } : { fist: true, pistol: true, shotgun: false, rifle: false },
+      weapon: 'pistol',
+      cards: 0,
+      cardHave: [false, false, false],
+      invuln: 0,
+    };
+    if (carry?.weapon && this.player.unlocked[carry.weapon]) this.player.weapon = carry.weapon;
+    this.time = 0;
+    this.kills = 0;
+    this.damage = 0;
+    this.toldLight = false;
+    this.hintT = 14;
+    this.gun = { cooldown: 0, reloading: false, reloadT: 0, recoil: 0, swayX: 0, swayY: 0, bob: 0, flash: 0 };
+    this.exitLight.position.set(this.world.exit.x, 0.85, this.world.exit.z);
+    this.state = mode === 'title' ? 'title' : 'playing';
+    this.view.visible = this.state === 'playing';
+    this.ui.setMap(false);
+    if (this.state === 'playing') {
+      this.ui.hideScreens();
+      this.ui.setHint('WASD move · Shift sprint · click fire · R reload · F light · Tab map');
+    }
+  }
+
+  maps(def) {
+    return {
+      map: this.textures[def.map],
+      normalMap: def.normalMap ? this.textures[def.normalMap] : null,
+      roughnessMap: def.roughnessMap ? this.textures[def.roughnessMap] : null,
+      aoMap: def.aoMap ? this.textures[def.aoMap] : null,
+    };
+  }
+
+  start(seed = randomSeed(), index = 0, carry = null) {
+    this.audio.resume();
+    this.audio.startHum();
+    this.openLevel(seed, index, carry, 'play');
+    this.input.lock();
+  }
+
+  showTitle() {
+    this.input.unlock();
+    this.ui.setMap(false);
+    this.openLevel(randomSeed(), 0, null, 'title');
+    this.ui.show('title');
+    this.ui.setBest(loadBest());
+    this.view.visible = false;
+  }
+
+  pause() {
+    if (this.state !== 'playing') return;
+    this.state = 'paused';
+    this.input.unlock();
+    this.ui.show('pause');
+    const el = document.getElementById('seed-label');
+    if (el) el.textContent = `SEED ${this.seed}`;
+  }
+
+  resume() {
+    if (this.state !== 'paused') return;
+    this.state = 'playing';
+    this.ui.hideScreens();
+    this.input.lock();
+  }
+
+  frame(t) {
+    const dt = Math.min(0.05, this._last ? (t - this._last) / 1000 : 0);
+    this._last = t;
+    if (this.state === 'boot') return;
+    this.elapsed += dt;
+    if (this.input.pressed('Escape') && this.state === 'playing') this.pause();
+    if (this.state === 'title') {
+      this.driftTitle(dt);
+      this.renderFrame();
+      this.input.endFrame();
+      return;
+    }
+    if (this.state === 'playing') this.update(dt);
+    else if (this.state === 'dying') this.updateDeath(dt);
+    else if (this.state === 'winning') this.updateWin(dt);
+    this.renderFrame();
+    this.input.endFrame();
+  }
+
+  driftTitle() {
+    const p = this.player;
+    this.world.update.focus.x = p.x;
+    this.world.update.focus.z = p.z;
+    this.placeLights();
+    this.camera.position.set(p.x, 1.58 + Math.sin(this.elapsed * 0.6) * 0.03, p.z);
+    this.camera.rotation.order = 'YXZ';
+    this.camera.rotation.y = p.yaw + Math.sin(this.elapsed * 0.22) * 0.62;
+    this.camera.rotation.x = Math.sin(this.elapsed * 0.16) * 0.05;
+    this.camera.rotation.z = 0;
+    this.view.visible = false;
+    const fwd = this._tmp;
+    this.camera.getWorldDirection(fwd);
+    this.audio.setListener(p.x, 1.58, p.z, fwd.x, fwd.y, fwd.z);
+    this.audio.setHum(0.02);
+  }
+
+  update(dt) {
+    this._dt = dt;
+    const p = this.player;
+    const spec = this.level.spec;
+    const input = this.input;
+    const [dx, dy, wheel] = [input.dx, input.dy, input.wheel];
+    const sens = 0.00215 * (this.settings?.sensitivity || 1);
+    const invert = this.settings?.invertY ? -1 : 1;
+    p.yaw -= dx * sens;
+    p.pitch = clamp(p.pitch - dy * sens * invert, -1.2, 1.2);
+    this.gun.swayX = THREE.MathUtils.damp(this.gun.swayX, clamp(-dx * 0.00045, -0.06, 0.06), 7, dt);
+    this.gun.swayY = THREE.MathUtils.damp(this.gun.swayY, clamp(dy * 0.0003, -0.04, 0.04), 7, dt);
+
+    if (input.pressed('Tab')) this.ui.setMap(!this.ui.mapOpen());
+    if (input.pressed('KeyF')) {
+      p.lightOn = !p.lightOn;
+      if (p.battery <= 0) p.lightOn = false;
+      this.audio.play('flashlight', { volume: 0.6 });
+    }
+    if (input.pressed('Digit1')) this.select('pistol');
+    if (input.pressed('Digit2')) this.select('shotgun');
+    if (input.pressed('Digit3')) this.select('rifle');
+    if (input.pressed('KeyV')) {
+      if (p.weapon === 'fist') this.select(this.lastGun || 'pistol');
+      else {
+        this.lastGun = p.weapon;
+        this.select('fist');
+      }
+    }
+    if (wheel) {
+      const have = GUNS.filter((id) => p.unlocked[id]);
+      let i = have.indexOf(p.weapon);
+      if (i < 0) i = 0;
+      const n = (i + (wheel > 0 ? 1 : have.length - 1)) % have.length;
+      this.select(have[n]);
+    }
+    if (input.pressed('KeyR')) this.tryReload();
+
+    if (input.pressed('Escape')) this.pause();
+    const sprint = input.down('ShiftLeft') || input.down('ShiftRight');
+    const crouch = input.down('KeyC') || input.down('ControlLeft');
+    const aim = input.aim();
+    let speed = crouch ? PLAYER.crouch : sprint ? PLAYER.sprint : PLAYER.walk;
+    if (aim) speed *= 0.62;
+    const forwardX = -Math.sin(p.yaw);
+    const forwardZ = -Math.cos(p.yaw);
+    const rightX = Math.cos(p.yaw);
+    const rightZ = -Math.sin(p.yaw);
+    let mx = 0;
+    let mz = 0;
+    if (input.down('KeyW')) { mx += forwardX; mz += forwardZ; }
+    if (input.down('KeyS')) { mx -= forwardX; mz -= forwardZ; }
+    if (input.down('KeyD')) { mx += rightX; mz += rightZ; }
+    if (input.down('KeyA')) { mx -= rightX; mz -= rightZ; }
+    const moving = mx !== 0 || mz !== 0;
+    if (moving) {
+      const len = Math.hypot(mx, mz) || 1;
+      const step = this.world.move(p.x, p.z, (mx / len) * speed * dt, (mz / len) * speed * dt, PLAYER.radius);
+      p.x = step.x;
+      p.z = step.z;
+      this.gun.bob += dt * (sprint ? 13 : 9);
+      this.step -= dt;
+      if (this.step <= 0) {
+        this.step = sprint ? 0.3 : crouch ? 0.62 : 0.46;
+        this.audio.play(`foot${1 + (this.stepN++ % 4)}`, { volume: crouch ? 0.16 : 0.34, rate: 0.94 + Math.random() * 0.12 });
+      }
+    }
+    for (const e of this.enemies) {
+      if (e.dead) continue;
+      const ex = p.x - e.x;
+      const ez = p.z - e.z;
+      const min = PLAYER.radius + e.stats.radius * 0.8;
+      const d = Math.hypot(ex, ez);
+      if (d > 0.001 && d < min) {
+        const push = (min - d) * 0.7;
+        const slid = this.world.move(p.x, p.z, (ex / d) * push, (ez / d) * push, PLAYER.radius);
+        p.x = slid.x;
+        p.z = slid.z;
+      }
+    }
+
+    p.invuln = Math.max(0, p.invuln - dt);
+    const flash = this.flashAt(p.x, p.z);
+    const light = this.world.lightLevelAt(p.x, p.z, flash);
+    if (light < 0.2) p.sanity -= (0.2 - light) * 16 * dt;
+    else p.sanity = Math.min(100, p.sanity + 5 * dt);
+    if (p.sanity <= 0) {
+      p.sanity = 0;
+      this.hurt(7 * dt, 0, true);
+    }
+    if (p.lightOn) {
+      p.battery -= 8 * dt;
+      if (p.battery <= 0) {
+        p.battery = 0;
+        p.lightOn = false;
+      }
+    }
+    this.spot.intensity = p.lightOn && p.battery > 0 ? 34 : 0;
+    this.spot.color.setHex(spec.red ? 0xffd0c0 : 0xfff6e2);
+
+    if (light < 0.18 && !this.toldLight) {
+      this.toldLight = true;
+      this.ui.toast('F — flashlight. The dark spends it.');
+    }
+
+    this.handleWeapon(dt, moving, aim, sprint);
+    this.heardShot = this.heard;
+    updateEnemies(this.enemies, dt, {
+      player: p,
+      level: this.level,
+      world: this.world,
+      camera: this.camera,
+      audio: this.audio,
+      heard: this.heard,
+      flashAt: (x, z) => this.flashAt(x, z),
+      onHurt: (dmg, san) => this.hurt(dmg, san),
+      onKill: (e) => {
+        this.kills += 1;
+        this.hitMark = 0.12;
+      },
+    });
+    this.heard = false;
+
+    this.pickups.update(this.elapsed, this.camera);
+    for (const item of this.pickups.items) {
+      if (item.taken) continue;
+      const dd = (item.x - p.x) ** 2 + (item.z - p.z) ** 2;
+      if (dd < 1.35 * 1.35) this.collect(item);
+    }
+
+    const cell = worldToCell(this.level, p.x, p.z);
+    if (cell) {
+      const stamp = (x, y) => {
+        if (x < 0 || y < 0 || x >= this.level.W || y >= this.level.H) return;
+        this.visited[y * this.level.W + x] = 1;
+      };
+      stamp(cell.x, cell.y);
+      stamp(cell.x + 1, cell.y);
+      stamp(cell.x - 1, cell.y);
+      stamp(cell.x, cell.y + 1);
+      stamp(cell.x, cell.y - 1);
+    }
+    this.lockMsg = Math.max(0, this.lockMsg - dt);
+    const ex = p.x - this.world.exit.x;
+    const ez = p.z - this.world.exit.z;
+    if (ex * ex + ez * ez < 1.55 * 1.55) {
+      if (p.cards >= spec.cards) this.beginWin();
+      else if (this.lockMsg <= 0) {
+        this.ui.toast(`Stairwell locked — ${p.cards}/${spec.cards} keycards`);
+        this.audio.play('dryfire', { volume: 0.4, rate: 0.7 });
+        this.lockMsg = 2.4;
+      }
+    }
+    if (p.cards >= spec.cards) {
+      this.world.readerMat.emissive.setHex(0x3ecf6e);
+      this.world.readerMat.emissiveIntensity = 1.1;
+    }
+
+    this.time += dt;
+    this.hintT -= dt;
+    if (this.hintT <= 0) this.ui.setHint('');
+    if (p.health < 34) {
+      this.heart -= dt;
+      if (this.heart <= 0) {
+        this.heart = 0.48 + p.health * 0.012;
+        this.audio.heartbeat();
+      }
+    }
+    this.damage = Math.max(0, this.damage - dt * 1.5);
+    this.hitMark = Math.max(0, this.hitMark - dt);
+    this.syncCamera(moving, sprint, crouch, aim);
+    this.placeLights();
+    this.syncView(dt, moving);
+    this.syncHud(cell);
+    if (this.ui.mapOpen() && cell) {
+      this.ui.drawMap(this.level, { cell, yaw: p.yaw }, this.visited, this.level.cards.map((c, i) => ({
+        ...c,
+        got: !!p.cardHave[i],
+      })), p.cards >= spec.cards || !!this.visited[this.level.exit.y * this.level.W + this.level.exit.x]);
+    }
+    const fwd = this._tmp;
+    this.camera.getWorldDirection(fwd);
+    this.audio.setListener(this.camera.position.x, this.camera.position.y, this.camera.position.z, fwd.x, fwd.y, fwd.z);
+    this.audio.setHum(0.008 + this.world.lightLevelAt(p.x, p.z, 0) * 0.028);
+    const mad = 1 - p.sanity / 100;
+    const u = this.post.uniforms;
+    u.time.value = this.elapsed;
+    u.damage.value = this.damage;
+    u.warp.value = mad * mad * 0.014;
+    u.aberration.value = (this.settings?.quality === 'low' ? 0 : 0.0011) + mad * 0.009;
+    u.grain.value = (this.baseGrain || 0.04) + mad * 0.14;
+    u.sanity.value = mad;
+    this.ui.setDamage(Math.max(this.damage, p.health < 30 ? 0.28 + Math.sin(this.elapsed * 6) * 0.08 : 0));
+    this.ui.setLow(p.health, p.sanity);
+  }
+
+  select(id) {
+    const p = this.player;
+    if (!p.unlocked[id]) {
+      this.ui.toast('Not in your hands yet.');
+      this.audio.play('dryfire', { volume: 0.35, rate: 1.4 });
+      return;
+    }
+    if (p.weapon !== id) {
+      p.weapon = id;
+      this.gun.reloading = false;
+      this.models[id].frames.set('idle', true);
+      this.audio.play('weapon_up', { volume: 0.45, rate: 1 });
+    }
+  }
+
+  tryReload() {
+    const id = this.player.weapon;
+    const w = WEAPONS[id];
+    if (!w?.ammo || this.gun.reloading) return;
+    if (this.player.mag[id] >= w.mag) return;
+    if (this.player[w.ammo] <= 0) {
+      this.audio.play('dryfire', { volume: 0.45 });
+      return;
+    }
+    this.gun.reloading = true;
+    this.gun.reloadT = 0;
+    this.models[id].frames.set('reload', true);
+    this.audio.play('reload', { volume: 0.55, rate: w.perShell ? 1.2 : 1 });
+  }
+
+  handleWeapon(dt, moving, aim) {
+    const id = this.player.weapon;
+    const w = WEAPONS[id];
+    const model = this.models[id];
+    this.gun.cooldown = Math.max(0, this.gun.cooldown - dt);
+    this.gun.recoil *= Math.exp(-dt * 9);
+    this.gun.flash = Math.max(0, this.gun.flash - dt);
+    if (this.gun.reloading) {
+      this.gun.reloadT += dt;
+      if (w.perShell) {
+        if (this.gun.reloadT >= w.reload) {
+          if (this.player.mag[id] < w.mag && this.player.shells > 0) {
+            this.player.mag[id] += 1;
+            this.player.shells -= 1;
+            this.audio.play('reload', { volume: 0.4, rate: 1.25 });
+          }
+          this.gun.reloadT = 0;
+          if (this.player.mag[id] >= w.mag || this.player.shells <= 0) {
+            this.gun.reloading = false;
+            model.frames.set('idle', true);
+          }
+        }
+      } else if (this.gun.reloadT >= w.reload) {
+        const need = w.mag - this.player.mag[id];
+        const take = Math.min(need, this.player[w.ammo]);
+        this.player[w.ammo] -= take;
+        this.player.mag[id] += take;
+        this.gun.reloading = false;
+        model.frames.set('idle', true);
+      }
+    }
+    const fire = this.input.fire();
+    const trigger = w.auto ? fire.held : fire.edge;
+    if (trigger && this.gun.cooldown <= 0 && !this.gun.reloading && this.state === 'playing') {
+      if (w.melee) {
+        this.melee(w);
+        this.gun.cooldown = w.cooldown;
+        model.frames.set('fire', true);
+        this.gun.recoil = w.kick;
+      } else if ((this.player.mag[id] || 0) > 0) {
+        this.player.mag[id] -= 1;
+        this.shoot(w, aim);
+        this.gun.cooldown = w.cooldown;
+        this.heard = true;
+        model.frames.set('fire', true);
+        this.gun.recoil = w.kick;
+        this.gun.flash = id === 'shotgun' ? 0 : 0.045;
+        this.audio.play(id === 'rifle' ? 'rifle' : id, { volume: id === 'shotgun' ? 0.85 : 0.62, rate: 0.96 + Math.random() * 0.07 });
+      } else if (w.ammo && this.player[w.ammo] > 0) this.tryReload();
+      else {
+        this.audio.play('dryfire', { volume: 0.5 });
+        this.gun.cooldown = 0.22;
+      }
+    }
+    if (!this.gun.reloading && model.frames.anim.name !== 'fire') {
+      if (aim && model.frames.def.animations.aim) model.frames.set('aim');
+      else if (model.frames.anim.name === 'aim') model.frames.set('idle', true);
+    }
+    model.frames.update(dt, 0);
+  }
+
+  shoot(w, aim) {
+    const origin = this.camera.position;
+    const base = new THREE.Vector3();
+    this.camera.getWorldDirection(base);
+    let spread = aim && w.aimSpread ? w.aimSpread : w.spread;
+    if (this.input.down('ShiftLeft') && (this.input.down('KeyW') || this.input.down('KeyA') || this.input.down('KeyS') || this.input.down('KeyD'))) {
+      spread *= 1.65;
+    }
+    const pellets = w.pellets || 1;
+    for (let i = 0; i < pellets; i++) {
+      const dir = base.clone();
+      dir.x += (Math.random() - 0.5) * spread;
+      dir.y += (Math.random() - 0.5) * spread * 0.65;
+      dir.z += (Math.random() - 0.5) * spread;
+      dir.normalize();
+      const wall = castWall(this.level, origin.x, origin.z, dir.x, dir.z, 48);
+      let best = null;
+      let bestT = wall;
+      for (const e of this.enemies) {
+        if (e.dead) continue;
+        const t = rayCylinder(origin.x, origin.y, origin.z, dir, e);
+        if (t != null && t < bestT) {
+          best = e;
+          bestT = t;
+        }
+      }
+      if (best) {
+        damageEnemy(best, w.damage, this.audio, () => {
+          this.kills += 1;
+          this.hitMark = 0.14;
+        });
+        this.hitMark = 0.08;
+      }
+    }
+  }
+
+  melee(w) {
+    const fx = -Math.sin(this.player.yaw);
+    const fz = -Math.cos(this.player.yaw);
+    let hit = false;
+    for (const e of this.enemies) {
+      if (e.dead) continue;
+      const dx = e.x - this.player.x;
+      const dz = e.z - this.player.z;
+      const dist = Math.hypot(dx, dz);
+      if (dist > w.range || dist < 0.001) continue;
+      const dot = (dx / dist) * fx + (dz / dist) * fz;
+      if (dot > 0.25) {
+        damageEnemy(e, w.damage, this.audio, () => { this.kills += 1; });
+        hit = true;
+      }
+    }
+    this.audio.play('melee', { volume: hit ? 0.7 : 0.4, rate: 0.95 + Math.random() * 0.1 });
+  }
+
+  hurt(amount, sanity = 0, tick = false) {
+    if (this.god) return;
+    if (!tick && this.player.invuln > 0) return;
+    const absorb = Math.min(this.player.armor, amount * 0.5);
+    this.player.armor -= absorb;
+    this.player.health -= amount - absorb;
+    this.player.sanity = Math.max(0, this.player.sanity - sanity);
+    if (!tick) {
+      this.player.invuln = 0.38;
+      this.damage = Math.min(1, this.damage + 0.55);
+      this.audio.play('hurt', { volume: 0.75, rate: 0.94 + Math.random() * 0.12 });
+      this.gun.recoil = Math.max(this.gun.recoil, 0.02);
+    } else this.damage = Math.max(this.damage, 0.25);
+    if (this.player.health <= 0 && this.state === 'playing') {
+      this.player.health = 0;
+      this.state = 'dying';
+      this.deathT = 0;
+      this.audio.play('death', { volume: 0.8 });
+      this.ui.setMap(false);
+    }
+  }
+
+  collect(item) {
+    item.taken = true;
+    item.mesh.visible = false;
+    const p = this.player;
+    if (item.kind === 'health') {
+      p.health = Math.min(100, p.health + 28);
+      this.ui.toast('Medkit +28');
+      this.audio.play('pickup', { volume: 0.6 });
+    } else if (item.kind === 'armor') {
+      p.armor = Math.min(100, p.armor + 50);
+      this.ui.toast('Armor +50');
+      this.audio.play('pickup', { volume: 0.55, rate: 0.8 });
+    } else if (item.kind === 'almond') {
+      p.sanity = Math.min(100, p.sanity + 42);
+      p.health = Math.min(100, p.health + 8);
+      this.ui.toast('Almond water');
+      this.audio.play('almond', { volume: 0.7 });
+    } else if (item.kind === 'battery') {
+      p.battery = Math.min(100, p.battery + 46);
+      this.ui.toast('Cells +46');
+      this.audio.play('pickup', { volume: 0.45, rate: 1.3 });
+    } else if (item.kind === 'bullets') {
+      p.bullets += 20;
+      this.ui.toast('Rounds +20');
+      this.audio.play('pickup', { volume: 0.5 });
+    } else if (item.kind === 'shells') {
+      p.shells += 6;
+      this.ui.toast('Shells +6');
+      this.audio.play('pickup', { volume: 0.55, rate: 0.85 });
+    } else if (item.kind === 'card') {
+      p.cardHave[item.color] = true;
+      p.cards = p.cardHave.filter(Boolean).length;
+      this.ui.toast(`Keycard ${p.cards}/${this.level.spec.cards}`);
+      this.audio.play('keycard', { volume: 0.7 });
+    } else if (item.kind === 'weapon') {
+      p.unlocked[item.weapon] = true;
+      if (item.weapon === 'shotgun') {
+        p.mag.shotgun = Math.max(p.mag.shotgun, 4);
+        p.shells += 8;
+      }
+      if (item.weapon === 'rifle') {
+        p.mag.rifle = Math.max(p.mag.rifle, 30);
+        p.bullets += 30;
+      }
+      this.select(item.weapon);
+      this.ui.toast(WEAPONS[item.weapon].name);
+      this.audio.play('weapon_up', { volume: 0.7 });
+    }
+  }
+
+  flashAt(x, z) {
+    const p = this.player;
+    if (!p?.lightOn || p.battery <= 0) return 0;
+    const dx = x - p.x;
+    const dz = z - p.z;
+    const dist = Math.hypot(dx, dz);
+    if (dist > 17) return 0;
+    const fx = -Math.sin(p.yaw);
+    const fz = -Math.cos(p.yaw);
+    const dot = dist < 0.08 ? 1 : (dx / dist) * fx + (dz / dist) * fz;
+    if (dot < Math.cos(0.55)) return 0;
+    return (1 - dist / 17) * dot;
+  }
+
+  placeLights() {
+    const ranked = this.world.update(this.elapsed, this.settings?.quality || 'medium');
+    const spec = this.level.spec;
+    for (let i = 0; i < this.points.length; i++) {
+      const L = ranked[i];
+      const light = this.points[i];
+      if (!L) {
+        light.intensity = 0;
+        continue;
+      }
+      light.position.set(L.wx, this.level.ceiling - 0.25, L.wz);
+      light.color.setHex(spec.light);
+      light.intensity = 26 * L.lit;
+      light.distance = 15;
+    }
+    this.exitLight.intensity = spec.red ? 14 : 9;
+    this.exitLight.color.setHex(spec.red ? 0xff241c : 0xff4a32);
+  }
+
+  syncCamera(moving, sprint, crouch, aim) {
+    const p = this.player;
+    const bob = moving ? Math.sin(this.gun.bob) * (sprint ? 0.045 : 0.03) : 0;
+    const eye = (crouch ? PLAYER.crouchEye : PLAYER.eye) + bob;
+    this.camera.position.set(p.x, eye, p.z);
+    this.camera.rotation.order = 'YXZ';
+    this.camera.rotation.y = p.yaw;
+    this.camera.rotation.x = p.pitch - this.gun.recoil * 0.85;
+    this.camera.rotation.z = moving ? Math.cos(this.gun.bob * 0.5) * 0.008 : 0;
+    const base = this.settings?.fov || 82;
+    const target = base + (sprint && moving ? 5 : 0) - (aim ? 8 : 0);
+    this.camera.fov = THREE.MathUtils.damp(this.camera.fov, target, 8, this._dt || 0.016);
+    this.camera.updateProjectionMatrix();
+  }
+
+  syncView(dt, moving) {
+    const id = this.player.weapon;
+    const w = WEAPONS[id];
+    const model = this.models[id];
+    for (const key of Object.keys(this.models)) this.models[key].mesh.visible = key === id;
+    const bob = Math.sin(this.gun.bob) * (moving ? 0.02 : 0.004);
+    const side = Math.cos(this.gun.bob * 0.5) * (moving ? 0.012 : 0);
+    model.mesh.position.set(
+      w.view.x + this.gun.swayX + side,
+      w.view.y + bob + this.gun.swayY,
+      w.view.z + this.gun.recoil * 1.6,
+    );
+    model.mesh.scale.set(w.view.height, w.view.height, 1);
+    this.muzzle.visible = this.gun.flash > 0;
+    if (this.muzzle.visible) {
+      this.muzzle.position.set(w.view.x - 0.02, w.view.y + w.view.height * 0.28, w.view.z - 0.08);
+      this.muzzle.material.opacity = this.gun.flash / 0.045;
+    }
+    this.view.visible = true;
+  }
+
+  syncHud(cell) {
+    const p = this.player;
+    const spec = this.level.spec;
+    const id = p.weapon;
+    const w = WEAPONS[id];
+    const dist = Math.hypot(p.x - this.world.exit.x, p.z - this.world.exit.z);
+    const objective = p.cards >= spec.cards ? `STAIRWELL ${Math.max(1, Math.ceil(dist))}m` : `KEYCARDS ${p.cards}/${spec.cards}`;
+    const word = p.sanity > 75 ? 'STABLE' : p.sanity > 50 ? 'UNEASY' : p.sanity > 25 ? 'FRAGILE' : 'BREAKING';
+    this.ui.hud({
+      level: spec.name,
+      objective,
+      time: fmtTime(this.time),
+      health: p.health,
+      armor: p.armor,
+      sanity: p.sanity,
+      sanityWord: word,
+      ammo: w.melee ? '—' : String(p.mag[id] || 0),
+      reserve: w.melee ? '' : `/ ${p[w.ammo] || 0}`,
+      weapon: w.name,
+      battery: p.battery,
+      light: p.lightOn,
+      cardSlots: spec.cards,
+      cardHave: p.cardHave,
+      cardColors: CARD_COLORS,
+      spread: 1 + (this.gun.recoil * 8) + (this.input.down('ShiftLeft') ? 0.25 : 0),
+      hit: this.hitMark > 0,
+      hideCross: this.ui.mapOpen(),
+    });
+  }
+
+  updateDeath(dt) {
+    this.deathT += dt;
+    this.player.pitch = Math.min(1.2, this.deathT);
+    this.syncCamera(false, false, false, false);
+    this.camera.position.y = Math.max(0.38, PLAYER.eye - this.deathT * 1.1);
+    this.damage = Math.min(1, 0.4 + this.deathT);
+    this.post.uniforms.damage.value = this.damage;
+    this.ui.setDamage(Math.min(1, this.deathT));
+    if (this.deathT > 1.25) {
+      this.state = 'dead';
+      this.input.unlock();
+      this.finishScreen(false);
+    }
+  }
+
+  beginWin() {
+    if (this.state !== 'playing') return;
+    this.state = 'winning';
+    this.winT = 0;
+    this.audio.play('door', { volume: 0.8 });
+    this.ui.setMap(false);
+  }
+
+  updateWin(dt) {
+    this.winT += dt;
+    this.player.pitch = Math.max(this.player.pitch, -0.4) - dt * 0.15;
+    this.syncCamera(false, false, false, false);
+    this.camera.position.y = Math.max(0.2, this.camera.position.y - dt * 0.45);
+    this.post.uniforms.damage.value = Math.min(1, this.winT * 0.5);
+    if (this.winT > 1.35) {
+      this.state = 'won';
+      this.input.unlock();
+      this.finishScreen(true);
+    }
+  }
+
+  tally() {
+    const timeBonus = Math.max(0, 480 - Math.floor(this.time)) * 2;
+    return this.kills * 100 + this.player.cards * 250 + (this.levelIndex + 1) * 800
+      + timeBonus + Math.ceil(Math.max(0, this.player.health)) + Math.ceil(this.player.sanity);
+  }
+
+  finishScreen(won) {
+    const score = this.tally();
+    const best = saveBest(score);
+    const lines = [
+      `TIME ${fmtTime(this.time)}`,
+      `KILLS ${this.kills}`,
+      `SANITY ${Math.ceil(this.player.sanity)}`,
+      `SCORE ${score}`,
+      best === score ? 'NEW BEST' : `BEST ${best}`,
+    ];
+    if (won && this.levelIndex === 0) {
+      this.ui.stats({
+        title: 'THE STAIRWELL OPENS',
+        copy: 'Level 0 lets you go. The next floor does not hum the same way.',
+        lines,
+        again: false,
+        descend: true,
+        surface: true,
+        titleBtn: false,
+      });
+    } else if (won) {
+      this.ui.stats({
+        title: 'OUT',
+        copy: 'Air. Or something pretending.',
+        lines,
+        again: true,
+        descend: false,
+        surface: false,
+        titleBtn: true,
+      });
+    } else {
+      this.ui.stats({
+        title: 'YOU ARE STILL HERE',
+        copy: 'The hum does not notice.',
+        lines,
+        again: true,
+        descend: false,
+        surface: false,
+        titleBtn: true,
+      });
+    }
+    this.ui.show('end');
+    this.ui.setBest(best);
+  }
+
+  descend() {
+    const p = this.player;
+    this.start(randomSeed(), 1, {
+      health: clamp(Math.max(p.health, 55), 55, 100),
+      sanity: 64,
+      armor: Math.floor(p.armor * 0.35),
+      bullets: p.bullets,
+      shells: p.shells,
+      mag: { ...p.mag },
+      unlocked: { ...p.unlocked },
+      weapon: p.weapon === 'fist' ? 'pistol' : p.weapon,
+      battery: Math.max(45, p.battery),
+    });
+  }
+
+  renderFrame() {
+    if (this.world?.update?.focus && this.player) {
+      this.world.update.focus.x = this.player.x;
+      this.world.update.focus.z = this.player.z;
+    }
+    this.post.render(this.scene, this.camera);
+  }
+
+  attachDebug() {
+    const game = this;
+    window.__GAME = {
+      get state() { return game.state; },
+      get seed() { return game.seed; },
+      get player() { return game.player; },
+      get kills() { return game.kills; },
+      get enemies() {
+        return game.enemies.map((e) => ({ type: e.type, x: e.x, z: e.z, dead: e.dead }));
+      },
+      teleport(x, z) {
+        game.player.x = x;
+        game.player.z = z;
+      },
+      giveAll() {
+        const p = game.player;
+        p.unlocked.shotgun = true;
+        p.unlocked.rifle = true;
+        p.mag.pistol = 12;
+        p.mag.shotgun = 6;
+        p.mag.rifle = 30;
+        p.bullets = 180;
+        p.shells = 36;
+        p.health = 100;
+        p.armor = 100;
+        p.sanity = 100;
+        p.battery = 100;
+        p.cards = game.level.spec.cards;
+        p.cardHave = [true, true, true];
+      },
+      hurt(n = 30) { game.hurt(n, 10); },
+      killAll() {
+        for (const e of game.enemies) {
+          damageEnemy(e, 9999, game.audio, () => { game.kills += 1; });
+        }
+      },
+      win() {
+        const p = game.player;
+        p.cards = game.level.spec.cards;
+        for (let i = 0; i < p.cards; i++) p.cardHave[i] = true;
+        game.beginWin();
+      },
+      god(v = true) { game.god = v; },
+    };
+  }
+}

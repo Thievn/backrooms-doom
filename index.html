@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>LEVEL ZERO</title>
+    <link rel="icon" href="./favicon.svg" />
+  </head>
+  <body>
+    <div id="app">
+      <canvas id="view"></canvas>
+      <div id="damage"></div>
+      <div id="hud" hidden>
+        <div class="hud-top">
+          <div>
+            <div class="kicker" id="level-name">LEVEL 0</div>
+            <div class="obj" id="objective">KEYCARDS 0/3</div>
+            <div id="cards"></div>
+          </div>
+          <div class="hud-right">
+            <div id="timer">00:00</div>
+            <div id="battery" class="bat"><span id="battery-fill"></span></div>
+          </div>
+        </div>
+        <div id="crosshair"></div>
+        <div id="hint"></div>
+        <div class="hud-bot">
+          <div class="vitals">
+            <div class="big" id="health">100</div>
+            <div class="sub">HEALTH</div>
+            <div class="armor" id="armor">ARMOR 0</div>
+            <div class="sanity">
+              <label>SANITY</label>
+              <div class="bar"><span id="sanity-fill"></span></div>
+              <em id="sanity-word">STABLE</em>
+            </div>
+          </div>
+          <div class="ammo">
+            <div class="wname" id="weapon-name">PISTOL</div>
+            <div class="big" id="ammo">12</div>
+            <div class="sub" id="reserve">/ 48</div>
+          </div>
+        </div>
+      </div>
+      <canvas id="automap" hidden></canvas>
+      <div id="toast"></div>
+      <div id="loader">
+        <div class="panel">
+          <p class="kicker">FACILITY</p>
+          <h1>LEVEL ZERO</h1>
+          <div class="loadbar"><span id="load-fill"></span></div>
+          <p id="load-label">warming the lamps</p>
+        </div>
+      </div>
+      <div id="screens">
+        <section class="screen active" data-screen="title">
+          <div class="panel">
+            <p class="kicker">NO EXIT ON FILE</p>
+            <h1>LEVEL ZERO</h1>
+            <p class="lead">Mono-yellow halls. A damp carpet. Lights that fail in clusters. Find the keycards and the stairwell.</p>
+            <div class="actions">
+              <button id="btn-enter" type="button">Enter the halls</button>
+              <button id="btn-settings" type="button">Settings</button>
+              <button id="btn-credits" type="button">Credits</button>
+            </div>
+            <p class="best" id="best"></p>
+            <p class="controls">WASD move · mouse look · click fire · Shift sprint<br />R reload · F flashlight · V fist · 1 2 3 weapons · Tab map · Esc pause</p>
+          </div>
+        </section>
+        <section class="screen" data-screen="pause">
+          <div class="panel">
+            <p class="kicker" id="seed-label">SEED</p>
+            <h1>PAUSED</h1>
+            <p class="lead">The hum continues without you.</p>
+            <div class="actions">
+              <button id="btn-resume" type="button">Resume</button>
+              <button id="btn-settings-pause" type="button">Settings</button>
+              <button id="btn-quit" type="button">Leave</button>
+            </div>
+          </div>
+        </section>
+        <section class="screen" data-screen="settings">
+          <div class="panel">
+            <p class="kicker">PREFERENCES</p>
+            <h1>SETTINGS</h1>
+            <label class="slider">Mouse sensitivity <input id="sens" type="range" min="0.4" max="2.2" step="0.05" value="1" /></label>
+            <label class="check"><input id="invert" type="checkbox" /> Invert look</label>
+            <label class="slider">Field of view <input id="fov" type="range" min="70" max="110" step="1" value="82" /></label>
+            <label class="slider">Master volume <input id="vol" type="range" min="0" max="1" step="0.01" value="0.85" /></label>
+            <label class="slider">Effects <input id="sfx" type="range" min="0" max="1" step="0.01" value="1" /></label>
+            <div class="quality" role="group" aria-label="Graphics quality">
+              <button type="button" data-q="low">Low</button>
+              <button type="button" data-q="medium" class="on">Medium</button>
+              <button type="button" data-q="high">High</button>
+            </div>
+            <div class="actions">
+              <button id="btn-settings-back" type="button">Back</button>
+            </div>
+          </div>
+        </section>
+        <section class="screen" data-screen="credits">
+          <div class="panel">
+            <p class="kicker">SOURCES</p>
+            <h1>CREDITS</h1>
+            <div class="credits">
+              <p>Walls, carpet, ceiling, metal, cardboard, and concrete are CC0 scans from ambientCG.</p>
+              <p>Pistol and rifle viewmodels by Zenghost, CC0. Shotgun and fist by Ragnar Random, CC0, drawn from Quaternius reference.</p>
+              <p>Hound and Howler sprites by Nmn, CC0. Smiler is a grade of Ragnar Random’s demonario sprite, CC0.</p>
+              <p>Gunshots by Tabasco (recordings by Vince Sevedge), CC0. Creature voices by Ogrebane, CC0. Doors, impacts, and UI tones by Kenney, CC0.</p>
+              <p>Type is Special Elite and Share Tech Mono, SIL Open Font License.</p>
+            </div>
+            <div class="actions">
+              <button id="btn-credits-back" type="button">Back</button>
+            </div>
+          </div>
+        </section>
+        <section class="screen" data-screen="end">
+          <div class="panel">
+            <p class="kicker">REPORT</p>
+            <h1 id="end-title">YOU ARE STILL HERE</h1>
+            <p class="lead" id="end-copy"></p>
+            <div id="end-stats" class="stats"></div>
+            <div class="actions">
+              <button id="btn-descend" type="button">Descend</button>
+              <button id="btn-again" type="button">Try again</button>
+              <button id="btn-surface" type="button">Stay on this floor</button>
+              <button id="btn-title" type="button">Title</button>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
