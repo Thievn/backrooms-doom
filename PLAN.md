@@ -26,7 +26,7 @@ Playable from the title screen through Level 0 and an optional descent into Leve
 - [x] Asset manifest for swapping PixelLab (or any) sprite sheets without code changes
 - [x] Vite static build, no server required
 
-Not in v1, on purpose: streaming infinite chunks, multiplayer, a real save of mid-run position, or the levels listed under Future levels.
+Not in v1, on purpose: streaming infinite chunks, a saved mid-run position, the next-phase lobby and classes, or the levels listed under Future levels. Multiplayer is not a web milestone. It belongs to the Roblox Studio port. The web build stays single-player.
 
 ## Core systems
 
@@ -100,9 +100,106 @@ Drop the new PNG in `public/assets/sprites/…`, point `sheet` at it, and match 
 
 Textures are PBR maps listed under `materials` (color, normal, roughness, optional AO). Sounds are `audio` keys to `.ogg` files. Replacing a sound is a file swap plus the manifest path.
 
+**Faces.** One sheet per class under `faces` in the manifest. The Doom-style HUD samples it. Do not draw the portrait in code. PixelLab replaces the PNG and, if the grid changes, the `frameWidth`, `frameHeight`, and `columns`. The index map stays the same so gameplay does not change:
+
+| Index | Frame |
+| --- | --- |
+| 0–2 | Healthy (health 81–100): look left, center, right |
+| 3–5 | Stage 2 (61–80): look left, center, right |
+| 6–8 | Stage 3 (41–60): look left, center, right |
+| 9–11 | Stage 4 (21–40): look left, center, right |
+| 12–14 | Stage 5 (1–20): look left, center, right |
+| 15 | Ouch (just took damage) |
+| 16 | Grin (just picked up a weapon) |
+| 17 | Low sanity (sanity at or below 25), wide-eyed |
+| 18 | Dead |
+
+That is 19 frames. Row 0 is the top of the sheet. With `columns: 19` the sheet is one row and the index is the column. A grid is fine too: index = `row * columns + column`.
+
+Priority when several could apply: dead, then ouch, then grin, then low sanity, then the health stage with a look direction. Look left or right for about a second after damage from that side, then back to center. Grin for about a second after a weapon pickup.
+
+## Next phase
+
+Approved, and ahead of new levels. The web game stays single-player. Check these off only when they are in a build you can play.
+
+- [ ] Break-room lobby that works solo
+- [ ] Six classes, chosen from mannequins
+- [ ] Doom-style bottom HUD with a reacting class face
+- [ ] Face sheets in the manifest, so PixelLab art can replace the placeholders
+
+### Multiplayer is the Roblox port
+
+**Multiplayer is planned for the Roblox Studio version. Roblox handles the servers. The web version stays single-player for now.** Do not add a game server, WebSocket stack, or room codes to the Vite app.
+
+Why this split: Vercel functions cannot hold a long-lived socket, and a second host (Colyseus, PartyKit, a VPS) is an ongoing cost the owner does not want on the web build. Roblox already runs authoritative servers, parties, and invites. The web build is the single-player prototype and the art/feel reference.
+
+Map the web pieces onto Roblox like this:
+
+| Web (single-player) | Roblox port |
+| --- | --- |
+| Break-room lobby | A lobby place. Spawn point, break-room set, one door. Solo players walk in and leave through the door the same way. |
+| Ready board and “press E” | A `ProximityPrompt` on the board and on the door. The board lists the chosen class. No room code on the web. On Roblox, parties and reserved servers replace room codes and invite links. |
+| Mannequin class stand | Six mannequins with `ProximityPrompt`. The choice is a string attribute on the player (`ClassId`). The server checks it. The client never decides combat outcomes. |
+| Class ability and passive | Server-validated. Ability requests are remotes. Cooldowns live on the server. Passives are applied when the run starts (armor, ammo multiplier, sanity rate, battery rate, almond-water bonus, stamina regen). |
+| Doom HUD and face sheet | A `ScreenGui` bar. The face is an `ImageLabel` using the same 19-frame sheet and the same index map. PixelLab art drops into both projects. |
+| Procedural maze | The Roblox server rolls the seed and builds the level. Clients render it. Enemies and pickups are server-owned. Revives, if added, are a server call from a living teammate. |
+| Shared seed, player sync | Not in the web build. On Roblox, one seed, replicated characters, and server-side enemy and pickup state. |
+
+Co-op (2 to 4 players hunting keycards) is the first Roblox mode. PvP is a later maybe, not part of this phase.
+
+### Lobby / hub
+
+A creepy Backrooms break room, not a menu screenshot. Yellow walls, damp carpet, buzzing lamps, a table, a ready board, and one door into the run.
+
+- The title’s enter button drops you in this room. It is playable with one person. There is no queue and no code to share.
+- The ready board states the chosen class and that the door starts the run.
+- Walking up to the door and pressing E starts Level 0 with the chosen class. The default class, if they never pick, is Wanderer.
+- Esc still pauses. Quit returns to the title. The next enter brings them back to the break room, not straight into a maze.
+- Keep it one room. Do not run the maze generator for it. Reuse the existing PBR materials so it matches the halls.
+
+### Mannequin class stand
+
+Six mannequins stand in the break room, each in that class’s outfit. Walk up and press E to wear it. A toast names the class, the ability, and the passive. Any class can still pick up any weapon. The class is not a weapon lock.
+
+Each class has one cooldown ability (Q) and one passive. Numbers below are the starting tune. Change them in `src/balance.js` (or the Roblox equivalent), not in the HUD.
+
+| Class | Ability (Q) | Passive | Starting tune |
+| --- | --- | --- | --- |
+| Wanderer | Sprint burst | Faster stamina regen | Burst is about 2.5s at extra sprint speed, cooldown about 12s. Stamina returns about 1.7× faster. |
+| Hazmat Tech | Gas cloud that slows entities | Slower sanity drain | Cloud lasts about 4s in a short radius, enemies inside move at about half speed, cooldown about 14s. Sanity loss in the dark is about 0.65×. |
+| Security Guard | Stun baton swing | Starts with armor | A short melee with a stun (enemy pain / freeze) longer than a normal hit, cooldown about 8s. Run starts with about 40 armor. |
+| Scavenger | Ping that reveals nearby pickups and keycards | Extra ammo found | Ping lasts about 5s and marks pickups within about 14m (world glint and automap), cooldown about 16s. Bullet and shell pickups give about 1.5×. |
+| Medic | Drops a heal kit for themselves | Almond water heals more | Kit restores about 35 health, cooldown about 18s. Almond water adds about 1.5× sanity and a bit more health. On a future co-op port the same kit is usable by a teammate. |
+| Lightkeeper | Flare that burns Smilers | Longer flashlight battery | Flare lasts about 6s and burns Smilers in its light the way the flashlight does, cooldown about 12s. Battery drains at about 0.6× and the cap can sit higher. |
+
+Stamina is new. Sprint spends it. Standing or walking gives it back. When it is empty, sprint falls back to the walk speed until it recovers. The Wanderer’s passive is this regen, not a flat speed buff. Other classes use the same pool so the burst stays special.
+
+The ability key shows on the HUD: the class name, a short ability label, and a cooldown fill. Empty means ready. While it is cooling down, the fill counts. A denied press (still cooling down) does not fire the effect.
+
+### Doom-style HUD
+
+Replace the loose corner numbers during a run with one chunky bar along the bottom, the way Doom’s status bar sits.
+
+- Left: ammo in the magazine, big, and the reserve smaller. Fist shows a dash.
+- Center: the class face, a pixel portrait, not a photo and not a drawn canvas face.
+- Right: health and armor as large numbers.
+- Along the bar: keycard pips, weapon slots (fist, pistol, shotgun, rifle) with the held one lit, the ability cooldown, and a thin sanity and battery readout so those systems do not disappear.
+- The top of the screen keeps the floor name, the objective line, and the timer. The crosshair stays.
+
+Face behavior, using the index map in the manifest section:
+
+- Health picks the stage (five bands).
+- A hit from the left or right plays look-left or look-right on that stage for a short moment, then center.
+- A hit also flashes the ouch frame for a fraction of a second, before the glance.
+- Picking up a new weapon plays the grin.
+- Sanity at or below 25 holds the wide-eyed low-sanity frame until sanity recovers, unless ouch, grin, or dead wins.
+- At 0 health the dead frame stays up through the death tilt.
+
+Placeholder sheets ship in the manifest so the bar works before PixelLab art exists. They are real sprite art, credited, and meant to be replaced. Do not generate the face with canvas drawing code.
+
 ## Future levels
 
-Suggested order: **Poolrooms**, then **Run For Your Life**. Both reuse the generator, the weapon loop, and the manifest. After those, Lights Out is a modifier more than a new map, then Warehouse and the Terror Hotel. The genre nods are later episodes, each a short level with one twist, still original names.
+These come after the next phase. Suggested order inside this list: **Poolrooms**, then **Run For Your Life**. Both reuse the generator, the weapon loop, the classes, and the manifest. After those, Lights Out is a modifier more than a new map, then Warehouse and the Terror Hotel. The genre nods are later episodes, each a short level with one twist, still original names.
 
 ### The Poolrooms
 
@@ -183,8 +280,10 @@ Suggested order: **Poolrooms**, then **Run For Your Life**. Both reuse the gener
 
 ## Suggested order
 
-1. Poolrooms — new movement constraint, same combat.
-2. Run For Your Life — one pursuer, a different kind of level.
-3. Lights Out — a rules flag on Level 0, then its own seed if it feels good.
-4. Warehouse, then Terror Hotel.
-5. Genre nods one at a time, starting with fog town or the repeating hall. Each nod is a PR with its own manifest entries and a `CREDITS.md` update if new files land.
+1. Next phase on the web, single-player: break-room lobby, six classes, Doom HUD and face sheets.
+2. Roblox Studio port when the owner starts it: same lobby, classes, and HUD, with Roblox hosting co-op. Not a web server task.
+3. Poolrooms — new movement constraint, same combat.
+4. Run For Your Life — one pursuer, a different kind of level.
+5. Lights Out — a rules flag on Level 0, then its own seed if it feels good.
+6. Warehouse, then Terror Hotel.
+7. Genre nods one at a time, starting with fog town or the repeating hall. Each nod is a PR with its own manifest entries and a `CREDITS.md` update if new files land.
