@@ -8,7 +8,10 @@ export const DEFAULTS = {
   volume: 0.85,
   sfx: 1,
   ambience: 0.75,
+  music: 0.7,
   quality: 'medium',
+  touch: 'auto',
+  touchLook: 1.2,
 };
 
 export function loadSettings() {
@@ -36,8 +39,24 @@ export function saveBest(score) {
   return best;
 }
 
-export function pixelRatioFor(quality) {
+export function coarsePointer() {
+  const coarse = window.matchMedia?.('(pointer: coarse)')?.matches;
+  return !!(coarse || navigator.maxTouchPoints > 0);
+}
+
+export function touchEnabled(settings) {
+  if (settings?.touch === 'on') return true;
+  if (settings?.touch === 'off') return false;
+  return coarsePointer();
+}
+
+export function pixelRatioFor(quality, touch = false) {
   const dpr = window.devicePixelRatio || 1;
+  if (touch) {
+    if (quality === 'high') return Math.min(1.15, dpr);
+    if (quality === 'low') return Math.min(0.7, dpr);
+    return Math.min(1, dpr);
+  }
   if (quality === 'low') return Math.min(1, dpr) * 0.8;
   if (quality === 'high') return Math.min(1.5, dpr);
   return Math.min(1.15, dpr);

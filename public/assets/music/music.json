@@ -1,0 +1,47 @@
+{
+  "generator": "ElevenLabs Music (eleven_music_v2_5), instrumental",
+  "tempo_bpm": 150,
+  "notes": "All tracks were prompted in E minor at 150 BPM so crossfades between them line up. Loops are cut on the beat grid with a short equal-power crossfade at the end, so they can repeat without a gap. explore is a half-time feel (75 BPM pulse).",
+  "tracks": [
+    {
+      "id": "explore",
+      "file": "explore.mp3",
+      "loop": true,
+      "use": "Exploration. Tense, low-key background while nothing is chasing the player.",
+      "duration_seconds": 53.64,
+      "loudness_lufs": -16
+    },
+    {
+      "id": "chase",
+      "file": "chase.mp3",
+      "loop": true,
+      "use": "Chase. Fast thrash metal while a creature is chasing the player.",
+      "duration_seconds": 72.84,
+      "loudness_lufs": -14.2
+    },
+    {
+      "id": "chase_long",
+      "file": "chase_long.mp3",
+      "loop": true,
+      "use": "Long chase escalation. Heavier, more frantic version that replaces chase after the chase has gone on for a long time.",
+      "duration_seconds": 72.84,
+      "loudness_lufs": -14.2
+    },
+    {
+      "id": "title",
+      "file": "title.mp3",
+      "loop": false,
+      "use": "Title screen theme. Optional.",
+      "duration_seconds": 37.44,
+      "loudness_lufs": -16.5
+    },
+    {
+      "id": "escaped",
+      "file": "escaped.mp3",
+      "loop": false,
+      "use": "Escaped sting. Short cue when the player escapes or the chase ends. Optional.",
+      "duration_seconds": 5.04,
+      "loudness_lufs": -13.9
+    }
+  ]
+}

@@ -74,7 +74,7 @@ export const WEAPONS = {
     kick: 0.012,
     mag: 0,
     fireSound: 'melee',
-    view: { height: 0.72, dist: 0.52, side: 0.85, tilt: 0.12, yaw: -0.2 },
+    view: { height: 0.32, dist: 0.58, side: 0.08 },
   },
   pistol: {
     name: 'PISTOL',
@@ -89,7 +89,7 @@ export const WEAPONS = {
     reload: 1.05,
     fireSound: 'pistol_fire',
     reloadSound: 'pistol_reload',
-    view: { height: 0.78, dist: 0.56, tilt: 0.22, yaw: -0.42 },
+    view: { height: 0.34, dist: 0.62, side: 0.05 },
   },
   shotgun: {
     name: 'SHOTGUN',
@@ -105,7 +105,7 @@ export const WEAPONS = {
     perShell: true,
     fireSound: 'shotgun_fire',
     reloadSound: 'shotgun_pump',
-    view: { height: 0.7, dist: 0.54, tilt: 0.16, yaw: -0.28 },
+    view: { height: 0.36, dist: 0.6, side: 0.02 },
   },
   rifle: {
     name: 'RIFLE',
@@ -122,7 +122,7 @@ export const WEAPONS = {
     auto: true,
     fireSound: 'rifle_fire',
     reloadSound: 'rifle_reload',
-    view: { height: 0.74, dist: 0.6, tilt: 0.18, yaw: -0.22 },
+    view: { height: 0.38, dist: 0.64, side: 0.0 },
   },
   sawedoff: {
     name: 'SAWED-OFF',
@@ -134,10 +134,10 @@ export const WEAPONS = {
     pellets: 10,
     kick: 0.046,
     mag: 2,
-    reload: 1.25,
+    reload: 1.7,
     fireSound: 'shotgun_fire',
     reloadSound: 'shotgun_pump',
-    view: { height: 0.72, dist: 0.54, tilt: 0.18, yaw: -0.3 },
+    view: { height: 0.36, dist: 0.6, side: 0.02 },
   },
   autoshotgun: {
     name: 'AUTO SHOTGUN',
@@ -153,7 +153,7 @@ export const WEAPONS = {
     auto: true,
     fireSound: 'shotgun_fire',
     reloadSound: 'shotgun_pump',
-    view: { height: 0.7, dist: 0.54, tilt: 0.16, yaw: -0.28 },
+    view: { height: 0.36, dist: 0.6, side: 0.02 },
   },
   smg: {
     name: 'SMG',
@@ -169,7 +169,7 @@ export const WEAPONS = {
     auto: true,
     fireSound: 'rifle_fire',
     reloadSound: 'rifle_reload',
-    view: { height: 0.7, dist: 0.58, tilt: 0.16, yaw: -0.24 },
+    view: { height: 0.34, dist: 0.62, side: 0.04 },
   },
   nailgun: {
     name: 'NAIL GUN',
@@ -181,11 +181,11 @@ export const WEAPONS = {
     pellets: 1,
     kick: 0.014,
     mag: 24,
-    reload: 1.4,
+    reload: 1.15,
     auto: true,
     fireSound: 'pistol_fire',
     reloadSound: 'rifle_reload',
-    view: { height: 0.76, dist: 0.56, tilt: 0.22, yaw: -0.4 },
+    view: { height: 0.34, dist: 0.62, side: 0.05 },
   },
   flare: {
     name: 'FLARE GUN',
@@ -197,11 +197,11 @@ export const WEAPONS = {
     pellets: 1,
     kick: 0.03,
     mag: 1,
-    reload: 1.15,
+    reload: 1.25,
     burn: true,
     fireSound: 'ability_flare',
     reloadSound: 'shotgun_pump',
-    view: { height: 0.7, dist: 0.54, tilt: 0.16, yaw: -0.3 },
+    view: { height: 0.36, dist: 0.6, side: 0.02 },
   },
 };
 

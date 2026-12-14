@@ -84,7 +84,7 @@ export function updateEnemies(list, dt, ctx) {
 
     e.cooldown = Math.max(0, e.cooldown - dt);
     e.hurtFlash = Math.max(0, e.hurtFlash - dt);
-    e.mesh.material.color.setHex(e.hurtFlash > 0 ? 0xffffff : 0xffffff);
+    e.mesh.material.color.setHex(e.hurtFlash > 0 ? 0xff3a2a : 0xffffff);
     if (e.type !== 'smiler') {
       e.mesh.material.color.setScalar(e.hurtFlash > 0 ? 2.2 : 1);
     }
@@ -308,7 +308,7 @@ function steerAway(e, level, world) {
 export function damageEnemy(e, amount, audio, onKill) {
   if (e.dead) return;
   e.health -= amount;
-  e.hurtFlash = 0.08;
+  e.hurtFlash = 0.22;
   if (e.health <= 0) {
     kill(e, audio, onKill);
     return;

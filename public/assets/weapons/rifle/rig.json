@@ -1,0 +1,364 @@
+{
+ "version": 1,
+ "name": "rifle",
+ "canvas": {
+  "width": 256,
+  "height": 192
+ },
+ "filter": "nearest",
+ "anchor": {
+  "x": 128,
+  "y": 192,
+  "note": "bottom-center of the canvas sits on the bottom edge of the view (behind the status bar)"
+ },
+ "crosshair": {
+  "x": 128,
+  "y": 34,
+  "note": "muzzle tip; line this up under the crosshair"
+ },
+ "units": "pixels in canvas space, +x right, +y down; tracks are offsets from the rest pose; root applies to every layer",
+ "layers": [
+  {
+   "name": "muzzle_flash",
+   "file": "layers/muzzle_flash.png",
+   "z": 0,
+   "pivot": {
+    "x": 128,
+    "y": 34
+   },
+   "visible": false
+  },
+  {
+   "name": "muzzle_flash_small",
+   "file": "layers/muzzle_flash_small.png",
+   "z": 1,
+   "pivot": {
+    "x": 128,
+    "y": 35
+   },
+   "visible": false
+  },
+  {
+   "name": "body",
+   "file": "layers/body.png",
+   "z": 2,
+   "pivot": {
+    "x": 128,
+    "y": 110
+   },
+   "visible": true
+  },
+  {
+   "name": "charging_handle",
+   "file": "layers/charging_handle.png",
+   "z": 3,
+   "pivot": {
+    "x": 128,
+    "y": 89
+   },
+   "visible": true,
+   "axis": {
+    "x": 0,
+    "y": 1,
+    "note": "pulls straight back toward the camera = down on screen"
+   }
+  },
+  {
+   "name": "hands",
+   "file": "layers/hands.png",
+   "z": 4,
+   "pivot": {
+    "x": 150,
+    "y": 160
+   },
+   "visible": true
+  },
+  {
+   "name": "magazine",
+   "file": "layers/magazine.png",
+   "z": 5,
+   "pivot": {
+    "x": 130,
+    "y": 130
+   },
+   "visible": true,
+   "axis": {
+    "x": 0,
+    "y": 1
+   }
+  },
+  {
+   "name": "hand_support",
+   "file": "layers/hand_support.png",
+   "z": 6,
+   "pivot": {
+    "x": 96,
+    "y": 120
+   },
+   "visible": true,
+   "axis": {
+    "x": -0.3,
+    "y": 0.95,
+    "note": "along the forearm"
+   }
+  }
+ ],
+ "animations": {
+  "idle": {
+   "duration": 2.6,
+   "loop": true,
+   "bakeFrames": 8,
+   "tracks": {
+    "root": [
+     {
+      "t": 0,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "t": 0.65,
+      "x": 1,
+      "y": 1
+     },
+     {
+      "t": 1.3,
+      "x": 0,
+      "y": 2
+     },
+     {
+      "t": 1.95,
+      "x": -1,
+      "y": 1
+     },
+     {
+      "t": 2.6,
+      "x": 0,
+      "y": 0
+     }
+    ]
+   },
+   "sheet": {
+    "file": "sheets/idle.png",
+    "frameWidth": 256,
+    "frameHeight": 192,
+    "columns": 8,
+    "frames": 8,
+    "fps": 3.077
+   }
+  },
+  "fire": {
+   "duration": 0.12,
+   "bakeFrames": 4,
+   "peak": 0.02,
+   "tracks": {
+    "root": [
+     {
+      "t": 0,
+      "y": 0
+     },
+     {
+      "t": 0.025,
+      "y": 4
+     },
+     {
+      "t": 0.06,
+      "y": -2
+     },
+     {
+      "t": 0.12,
+      "y": 0
+     }
+    ],
+    "muzzle_flash": [
+     {
+      "t": 0,
+      "visible": true
+     },
+     {
+      "t": 0.04,
+      "visible": false
+     }
+    ],
+    "muzzle_flash_small": [
+     {
+      "t": 0,
+      "visible": false
+     },
+     {
+      "t": 0.04,
+      "visible": true
+     },
+     {
+      "t": 0.07,
+      "visible": false
+     }
+    ]
+   },
+   "events": [
+    {
+     "t": 0,
+     "name": "shot"
+    }
+   ],
+   "sheet": {
+    "file": "sheets/fire.png",
+    "frameWidth": 256,
+    "frameHeight": 192,
+    "columns": 4,
+    "frames": 4,
+    "fps": 25.0
+   }
+  },
+  "reload": {
+   "duration": 1.55,
+   "bakeFrames": 32,
+   "tracks": {
+    "root": [
+     {
+      "t": 0,
+      "y": 0
+     },
+     {
+      "t": 0.18,
+      "y": 6
+     },
+     {
+      "t": 1.3,
+      "y": 6
+     },
+     {
+      "t": 1.55,
+      "y": 0,
+      "ease": "out"
+     }
+    ],
+    "hand_support": [
+     {
+      "t": 0,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "t": 0.1,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "t": 0.3,
+      "x": -30,
+      "y": 100,
+      "ease": "out"
+     },
+     {
+      "t": 0.62,
+      "x": -30,
+      "y": 100
+     },
+     {
+      "t": 0.88,
+      "x": -6,
+      "y": 18
+     },
+     {
+      "t": 1.0,
+      "x": 0,
+      "y": 0
+     }
+    ],
+    "magazine": [
+     {
+      "t": 0,
+      "y": 0
+     },
+     {
+      "t": 0.22,
+      "y": 0
+     },
+     {
+      "t": 0.38,
+      "y": 90,
+      "ease": "in"
+     },
+     {
+      "t": 0.62,
+      "y": 90
+     },
+     {
+      "t": 0.86,
+      "y": 0,
+      "ease": "out"
+     }
+    ],
+    "charging_handle": [
+     {
+      "t": 0,
+      "y": 0
+     },
+     {
+      "t": 1.06,
+      "y": 0
+     },
+     {
+      "t": 1.14,
+      "y": 9
+     },
+     {
+      "t": 1.2,
+      "y": 9
+     },
+     {
+      "t": 1.23,
+      "y": 0
+     }
+    ]
+   },
+   "events": [
+    {
+     "t": 0.25,
+     "name": "magOut"
+    },
+    {
+     "t": 0.84,
+     "name": "magIn"
+    },
+    {
+     "t": 1.14,
+     "name": "chargingHandle"
+    }
+   ],
+   "sheet": {
+    "file": "sheets/reload.png",
+    "frameWidth": 256,
+    "frameHeight": 192,
+    "columns": 8,
+    "frames": 32,
+    "fps": 20.0
+   }
+  },
+  "raise": {
+   "duration": 0.2,
+   "bakeFrames": 5,
+   "tracks": {
+    "root": [
+     {
+      "t": 0,
+      "y": 90
+     },
+     {
+      "t": 0.2,
+      "y": 0,
+      "ease": "out"
+     }
+    ]
+   },
+   "sheet": {
+    "file": "sheets/raise.png",
+    "frameWidth": 256,
+    "frameHeight": 192,
+    "columns": 5,
+    "frames": 5,
+    "fps": 20.0
+   }
+  }
+ }
+}

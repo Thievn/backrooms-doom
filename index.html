@@ -2,7 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
     <title>LEVEL ZERO</title>
     <link rel="icon" href="./favicon.svg" />
   </head>
@@ -25,6 +25,14 @@
         <div id="crosshair"></div>
         <div id="hint"></div>
         <div id="prompt"></div>
+        <aside id="class-card">
+          <p class="kicker" id="card-role">FAST SCOUT</p>
+          <h2 id="card-name">WANDERER</h2>
+          <p class="card-line"><span id="card-ability">SPRINT BURST</span> <span id="card-cd">Q · 12s</span></p>
+          <p id="card-passive"></p>
+          <p id="card-gear"></p>
+          <p class="card-prompt">Press E to choose</p>
+        </aside>
         <div id="doombar">
           <div class="doom-side">
             <div class="doom-kicker" id="weapon-name">PISTOL</div>
@@ -35,6 +43,7 @@
           <div class="doom-face">
             <div id="face"></div>
             <div class="doom-class" id="class-name">WANDERER</div>
+            <div class="doom-role" id="class-role">FAST SCOUT</div>
           </div>
           <div class="doom-side doom-right">
             <div class="doom-pair">
@@ -60,6 +69,28 @@
           </div>
         </div>
       </div>
+      <div id="touch" hidden>
+        <div id="rotate-overlay">
+          <p class="kicker">LEVEL ZERO</p>
+          <h2>Rotate your phone</h2>
+        </div>
+        <div id="stick-zone" class="touch-play"></div>
+        <div id="look-zone" class="touch-play"></div>
+        <div id="stick-ghost" class="touch-play" aria-hidden="true"><i></i></div>
+        <div id="stick" hidden><i></i></div>
+        <button type="button" id="btn-touch-pause" class="touch-play" data-tap="Escape" aria-label="Pause"><i></i></button>
+        <div id="touch-utility" class="touch-play">
+          <button type="button" data-tap="KeyF">Light</button>
+          <button type="button" data-tap="wheel">Weapon</button>
+          <button type="button" data-tap="Tab">Map</button>
+        </div>
+        <div id="touch-cluster" class="touch-play">
+          <button type="button" class="sat" data-tap="KeyR">Reload</button>
+          <button type="button" class="sat" data-tap="KeyE">Use</button>
+          <button type="button" id="btn-touch-ability" class="sat" data-tap="KeyQ">Q</button>
+          <button type="button" id="btn-touch-fire" data-hold="fire">Fire</button>
+        </div>
+      </div>
       <canvas id="automap" hidden></canvas>
       <div id="toast"></div>
       <div id="loader">
@@ -78,20 +109,22 @@
             <p class="lead">Mono-yellow halls. A damp carpet. Lights that fail in clusters. Find the keycards and the stairwell.</p>
             <div class="actions">
               <button id="btn-enter" type="button">Enter the halls</button>
+              <button id="btn-full-title" type="button">Fullscreen</button>
               <button id="btn-settings" type="button">Settings</button>
               <button id="btn-credits" type="button">Credits</button>
             </div>
             <p class="best" id="best"></p>
-            <p class="controls">WASD move · mouse look · click fire · Shift sprint<br />E use · Q ability · R reload · F flashlight · V fist · 1 2 3 weapons · Tab map · Esc pause</p>
+            <p class="controls">WASD move · mouse look · click fire · Shift sprint<br />E use · Q ability · R reload · F flashlight · V fist · 1–8 weapons · Tab map · Esc pause<br />\ or Alt+Enter fullscreen</p>
           </div>
         </section>
         <section class="screen" data-screen="pause">
           <div class="panel">
             <p class="kicker" id="seed-label">SEED</p>
             <h1>PAUSED</h1>
-            <p class="lead">The hum continues without you.</p>
+            <p class="lead" id="pause-class">WANDERER · FAST SCOUT · Q SPRINT BURST</p>
             <div class="actions">
               <button id="btn-resume" type="button">Resume</button>
+              <button id="btn-full-pause" type="button">Fullscreen</button>
               <button id="btn-settings-pause" type="button">Settings</button>
               <button id="btn-quit" type="button">Leave</button>
             </div>
@@ -107,7 +140,18 @@
             <label class="slider">Master volume <input id="vol" type="range" min="0" max="1" step="0.01" value="0.85" /></label>
             <label class="slider">Effects <input id="sfx" type="range" min="0" max="1" step="0.01" value="1" /></label>
             <label class="slider">Ambience <input id="ambience" type="range" min="0" max="1" step="0.01" value="0.75" /></label>
-            <div class="quality" role="group" aria-label="Graphics quality">
+            <label class="slider">Music <input id="music" type="range" min="0" max="1" step="0.01" value="0.7" /></label>
+            <p class="kicker">Touch controls</p>
+            <div class="quality" id="touch-mode" role="group" aria-label="Touch controls">
+              <button type="button" data-touch="auto" class="on">Auto</button>
+              <button type="button" data-touch="on">On</button>
+              <button type="button" data-touch="off">Off</button>
+            </div>
+            <label class="slider">Touch look <input id="touch-look" type="range" min="0.4" max="2.4" step="0.05" value="1.2" /></label>
+            <div class="actions">
+              <button id="btn-full-settings" type="button">Fullscreen</button>
+            </div>
+            <div class="quality" id="gfx" role="group" aria-label="Graphics quality">
               <button type="button" data-q="low">Low</button>
               <button type="button" data-q="medium" class="on">Medium</button>
               <button type="button" data-q="high">High</button>
@@ -123,9 +167,10 @@
             <h1>CREDITS</h1>
             <div class="credits">
               <p>Walls, carpet, ceiling, metal, cardboard, and concrete are CC0 scans from ambientCG.</p>
-              <p>Pistol and rifle viewmodels by Zenghost, CC0. Shotgun and fist by Ragnar Random, CC0, drawn from Quaternius reference.</p>
+              <p>The guns in your hands are the layered pixel viewmodels in public/assets/weapons. The fist is still Ragnar Random, CC0.</p>
               <p>Hound and Howler sprites by Nmn, CC0. Smiler is a grade of Ragnar Random’s demonario sprite, CC0.</p>
               <p>Gunshots, footsteps, creatures, and the room tones are ElevenLabs files in public/assets/sfx, indexed by sfx.json. The fist swing is still a Kenney edit.</p>
+              <p>The score is ElevenLabs music in public/assets/music, indexed by music.json. Exploration, chase, and the title theme crossfade in the audio engine.</p>
               <p>Rare guns use the CC0 viewmodels plus Kay Lousberg’s CC0 gun sprites.</p>
               <p>Type is Special Elite and Share Tech Mono, SIL Open Font License.</p>
             </div>

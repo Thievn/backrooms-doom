@@ -21,15 +21,16 @@ Walls are tinted in-game (mono-yellow on Level 0, dimmer on Level 1). The photog
 
 | Use | Author | License | Source |
 | --- | --- | --- | --- |
-| Pistol and rifle viewmodels | Zenghost | CC0 | https://opengameart.org/content/armas-para-fps-baseados-em-sprites |
-| Shotgun and fist viewmodels | Ragnar Random (drawn with Quaternius low-poly guns as reference) | CC0 | https://opengameart.org/content/fps-weapon-sprites |
+| Fist viewmodel | Ragnar Random (drawn with Quaternius low-poly guns as reference) | CC0 | https://opengameart.org/content/fps-weapon-sprites |
+
+The pistol, shotgun, rifle, and rare-gun viewmodels in `public/assets/weapons/` are layered pixel cutouts made for this project. The older CC0 sheets under `public/assets/sprites/weapons/` are no longer the first-person guns. The rifle sheet there is still Zenghost, CC0 (https://opengameart.org/content/armas-para-fps-baseados-em-sprites), and the pistol and shotgun sheets are still Ragnar Random, CC0.
 | Hound (`hindring`) | Nmn | CC0 | https://opengameart.org/content/monster-mutant-for-fps-game |
 | Howler (`bmonkey`) | Nmn | CC0 | https://opengameart.org/content/monster-close-combat-mutant-for-fps-game-using-sprites |
 | Smiler | Ragnar Random (`demonario`), regraded in this project to a dark body and a bright face | CC0 | https://opengameart.org/content/fps-monster-enemies |
 
 The muzzle flash and lamp glow are blurred from Ragnar Random’s shotgun muzzle, same CC0 pack.
 
-Pistol slide, shotgun pump, and rifle charging handle are cut from those same sheets so each piece can move on its own. The sawed-off, auto shotgun, nail gun, and flare gun viewmodels are the same CC0 frames, shortened or recolored, still in the original hands. The SMG viewmodel is the rifle sheet with a stick magazine. Floor icons for those guns are a separate CC0 set.
+The pistol and shotgun sheets are Ragnar Random’s forward-facing frames: idle, muzzle-flash shots, and a lowered pose used for reload and switching in. The rifle uses Zenghost’s three forward-facing frames. Rare guns reuse those sheets. Floor icons for the rare guns are a separate CC0 set.
 
 | Rare-gun floor icons | Kay Lousberg, “2D Guns” | CC0 | https://opengameart.org/content/2d-guns |
 
@@ -56,6 +57,10 @@ The fist swing (`public/assets/audio/melee.ogg`) is a short edit of Kenney’s i
 Sound effects generated with ElevenLabs for Thievn. These are the files in `public/assets/sfx/`, indexed by `sfx.json` (each entry has a file name, a description, and a loop flag). The break room, Level 0, and Level 1 beds loop. So does the low-sanity heartbeat.
 
 The faint draft near a vent is synthesized noise in the audio engine. It is not one of the ElevenLabs files.
+
+## Music (ElevenLabs)
+
+Music generated with ElevenLabs Music for Thievn. These are the files in `public/assets/music/`, indexed by `music.json` (each entry has a file name, a loop flag, and its intended use): a low-key exploration loop, a chase loop, a heavier long-chase loop, an optional title theme, and an optional escaped sting.
 
 ## Fonts
 

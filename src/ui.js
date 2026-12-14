@@ -38,7 +38,29 @@ export function createUI() {
       toastT = setTimeout(() => el.classList.remove('show'), 2400);
     },
     setHint(text) {
-      $('hint').textContent = text;
+      const el = $('hint');
+      el.classList.remove('out');
+      el.textContent = text;
+    },
+    fadeHint() {
+      $('hint').classList.add('out');
+    },
+    showClass(klass) {
+      const el = $('class-card');
+      if (!el) return;
+      if (!klass) {
+        el.classList.remove('show');
+        return;
+      }
+      $('card-role').textContent = klass.role || '';
+      $('card-name').textContent = klass.name;
+      $('card-ability').textContent = klass.ability;
+      $('card-cd').textContent = `Q · ${klass.cooldown}s`;
+      $('card-passive').textContent = klass.passive || '';
+      $('card-gear').textContent = klass.gear || '';
+      const ask = $('card-prompt');
+      if (ask) ask.textContent = document.body.classList.contains('touch') ? 'Tap Interact to choose' : 'Press E to choose';
+      el.classList.add('show');
     },
     setPrompt(text) {
       const el = $('prompt');
@@ -48,7 +70,7 @@ export function createUI() {
     setFace(data) {
       const el = $('face');
       if (!el || !data?.faceUrl) return;
-      const scale = 3;
+      const scale = window.innerHeight < 500 ? 2 : 3;
       const col = (data.faceIndex || 0) % (data.faceCols || 19);
       const row = Math.floor((data.faceIndex || 0) / (data.faceCols || 19));
       el.style.backgroundImage = `url("${data.faceUrl}")`;
@@ -80,7 +102,11 @@ export function createUI() {
       $('battery-fill').style.width = `${data.battery}%`;
       $('stamina-fill').style.width = `${data.stamina ?? 100}%`;
       $('class-name').textContent = data.className || 'WANDERER';
+      const role = $('class-role');
+      if (role) role.textContent = data.role || '';
       $('ability-name').textContent = data.ability || '';
+      const touchQ = $('btn-touch-ability');
+      if (touchQ) touchQ.textContent = data.abilityLeft > 0 ? String(data.abilityLeft) : 'Q';
       $('ability-fill').style.width = `${Math.max(0, Math.min(1, data.abilityRatio ?? 1)) * 100}%`;
       this.setFace(data);
       this.setSlots(data.slots || []);

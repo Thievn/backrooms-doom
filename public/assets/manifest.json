@@ -40,203 +40,261 @@
   },
   "weapons": {
     "pistol": {
-      "sheet": "sprites/weapons/pistol.png",
-      "frameWidth": 594,
-      "frameHeight": 448,
-      "columns": 3,
-      "filter": "linear",
+      "sheet": "weapons/pistol/sheets/view.png",
+      "frameWidth": 256,
+      "frameHeight": 192,
+      "columns": 8,
+      "filter": "nearest",
+      "rig": "weapons/pistol/rig.json",
       "animations": {
         "idle": {
           "frames": [
-            0
-          ],
-          "fps": 1,
-          "loop": true
-        },
-        "fire": {
-          "frames": [
-            1
-          ],
-          "fps": 14,
-          "loop": false,
-          "next": "idle"
-        },
-        "aim": {
-          "frames": [
-            2
-          ],
-          "fps": 1,
-          "loop": true
-        },
-        "reload": {
-          "frames": [
-            0
-          ],
-          "fps": 1,
-          "loop": false,
-          "next": "idle"
-        }
-      },
-      "viewSheet": "sprites/weapons/parts/pistol_body.png",
-      "viewFrameWidth": 594,
-      "viewFrameHeight": 448,
-      "parts": {
-        "slide": {
-          "sheet": "sprites/weapons/parts/pistol_slide.png",
-          "kick": [
-            -0.075,
-            0.04,
-            0.01
-          ]
-        },
-      "mag": {
-        "sheet": "sprites/weapons/parts/mag_stick.png",
-        "w": 0.12,
-        "h": 0.2,
-        "x": 0.06,
-        "y": -0.02,
-        "z": 0.03,
-        "kick": [
-          0.01,
-          -0.34,
-          0.02
-        ]
-      }
-      }
-    },
-    "shotgun": {
-      "sheet": "sprites/weapons/shotgun.png",
-      "frameWidth": 379,
-      "frameHeight": 288,
-      "columns": 5,
-      "filter": "linear",
-      "animations": {
-        "idle": {
-          "frames": [
-            0
-          ],
-          "fps": 1,
-          "loop": true
-        },
-        "fire": {
-          "frames": [
+            0,
             1,
             2,
             3,
-            4
+            4,
+            5,
+            6,
+            7
           ],
-          "fps": 18,
+          "fps": 3.333,
+          "loop": true
+        },
+        "fire": {
+          "frames": [
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14
+          ],
+          "fps": 20,
           "loop": false,
           "next": "idle"
         },
         "reload": {
           "frames": [
-            4,
-            0
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36
           ],
-          "fps": 4,
+          "fps": 20,
+          "loop": false,
+          "next": "idle"
+        },
+        "raise": {
+          "frames": [
+            37,
+            38,
+            39,
+            40,
+            41
+          ],
+          "fps": 20,
           "loop": false,
           "next": "idle"
         }
-      },
-      "viewSheet": "sprites/weapons/parts/shotgun_body.png",
-      "viewFrameWidth": 379,
-      "viewFrameHeight": 288,
-      "parts": {
-        "pump": {
-          "sheet": "sprites/weapons/parts/shotgun_pump.png",
-          "kick": [
-            0.09,
-            -0.05,
-            0.01
-          ]
+      }
+    },
+    "shotgun": {
+      "sheet": "weapons/shotgun/sheets/view.png",
+      "frameWidth": 256,
+      "frameHeight": 192,
+      "columns": 8,
+      "filter": "nearest",
+      "rig": "weapons/shotgun/rig.json",
+      "animations": {
+        "idle": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "fps": 3.077,
+          "loop": true
         },
-        "mag": {
-          "sheet": "sprites/weapons/parts/mag_stick.png",
-          "w": 0.16,
-          "h": 0.28,
-          "x": 0.02,
-          "y": -0.12,
-          "z": 0.03,
-          "kick": [
-            0.01,
-            -0.34,
-            0.02
-          ]
+        "fire": {
+          "frames": [
+            8,
+            9,
+            10,
+            11,
+            12,
+            13
+          ],
+          "fps": 22.727,
+          "loop": false,
+          "next": "idle"
+        },
+        "pump": {
+          "frames": [
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24
+          ],
+          "fps": 20,
+          "loop": false,
+          "next": "idle"
+        },
+        "reload": {
+          "frames": [
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35
+          ],
+          "fps": 20.833,
+          "loop": false,
+          "next": "idle"
+        },
+        "raise": {
+          "frames": [
+            36,
+            37,
+            38,
+            39,
+            40
+          ],
+          "fps": 20,
+          "loop": false,
+          "next": "idle"
         }
       }
     },
     "rifle": {
-      "sheet": "sprites/weapons/rifle.png",
-      "frameWidth": 721,
-      "frameHeight": 621,
-      "columns": 3,
-      "filter": "linear",
+      "sheet": "weapons/rifle/sheets/view.png",
+      "frameWidth": 256,
+      "frameHeight": 192,
+      "columns": 8,
+      "filter": "nearest",
+      "rig": "weapons/rifle/rig.json",
       "animations": {
         "idle": {
           "frames": [
-            0
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
           ],
-          "fps": 1,
+          "fps": 3.077,
           "loop": true
         },
         "fire": {
           "frames": [
-            1
+            8,
+            9,
+            10,
+            11
           ],
-          "fps": 16,
+          "fps": 25,
           "loop": false,
           "next": "idle"
-        },
-        "aim": {
-          "frames": [
-            2
-          ],
-          "fps": 1,
-          "loop": true
         },
         "reload": {
           "frames": [
-            0
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43
           ],
-          "fps": 1,
+          "fps": 20,
           "loop": false,
           "next": "idle"
-        }
-      },
-      "viewSheet": "sprites/weapons/parts/rifle_body.png",
-      "viewFrameWidth": 721,
-      "viewFrameHeight": 621,
-      "parts": {
-        "bolt": {
-          "sheet": "sprites/weapons/parts/rifle_bolt.png",
-          "kick": [
-            -0.045,
-            -0.03,
-            0.015
-          ]
         },
-        "mag": {
-          "sheet": "sprites/weapons/parts/mag_stick.png",
-          "w": 0.16,
-          "h": 0.28,
-          "x": 0.04,
-          "y": -0.22,
-          "z": 0.03,
-          "kick": [
-            0.01,
-            -0.34,
-            0.02
-          ]
+        "raise": {
+          "frames": [
+            44,
+            45,
+            46,
+            47,
+            48
+          ],
+          "fps": 20,
+          "loop": false,
+          "next": "idle"
         }
       }
     },
     "fist": {
       "sheet": "sprites/weapons/fist.png",
-      "frameWidth": 366,
-      "frameHeight": 243,
+      "frameWidth": 320,
+      "frameHeight": 180,
       "columns": 3,
-      "filter": "linear",
+      "filter": "nearest",
       "animations": {
         "idle": {
           "frames": [
@@ -254,249 +312,417 @@
           "fps": 12,
           "loop": false,
           "next": "idle"
+        },
+        "raise": {
+          "frames": [
+            1,
+            0
+          ],
+          "fps": 10,
+          "loop": false,
+          "next": "idle"
         }
-      },
-      "parts": {}
+      }
     },
     "sawedoff": {
-      "sheet": "sprites/weapons/sawedoff.png",
-      "world": "sprites/weapons/world/sawedoff.png",
-      "frameWidth": 379,
-      "frameHeight": 288,
-      "columns": 1,
-      "filter": "linear",
+      "sheet": "weapons/sawedoff/sheets/view.png",
+      "frameWidth": 256,
+      "frameHeight": 192,
+      "columns": 8,
+      "filter": "nearest",
+      "rig": "weapons/sawedoff/rig.json",
       "animations": {
         "idle": {
           "frames": [
-            0
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
           ],
-          "fps": 1,
+          "fps": 3.2,
           "loop": true
         },
         "fire": {
           "frames": [
-            0
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14
           ],
-          "fps": 14,
+          "fps": 18.75,
           "loop": false,
           "next": "idle"
         },
         "reload": {
           "frames": [
-            0
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41
           ],
-          "fps": 1,
+          "fps": 15.294,
+          "loop": false,
+          "next": "idle"
+        },
+        "raise": {
+          "frames": [
+            42,
+            43,
+            44,
+            45,
+            46
+          ],
+          "fps": 20,
           "loop": false,
           "next": "idle"
         }
       },
-      "parts": {
-        "mag": {
-          "sheet": "sprites/weapons/parts/mag_stick.png",
-          "w": 0.16,
-          "h": 0.28,
-          "x": 0.04,
-          "y": -0.16,
-          "z": 0.03,
-          "kick": [
-            0.01,
-            -0.34,
-            0.02
-          ]
-        }
-      }
+      "world": "sprites/weapons/world/sawedoff.png"
     },
     "autoshotgun": {
-      "sheet": "sprites/weapons/autoshotgun.png",
-      "world": "sprites/weapons/world/autoshotgun.png",
-      "frameWidth": 379,
-      "frameHeight": 288,
-      "columns": 1,
-      "filter": "linear",
+      "sheet": "weapons/shotgun/sheets/view.png",
+      "frameWidth": 256,
+      "frameHeight": 192,
+      "columns": 8,
+      "filter": "nearest",
+      "rig": "weapons/shotgun/rig.json",
       "animations": {
         "idle": {
           "frames": [
-            0
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
           ],
-          "fps": 1,
+          "fps": 3.077,
           "loop": true
         },
         "fire": {
           "frames": [
-            0
+            8,
+            9,
+            10,
+            11,
+            12,
+            13
           ],
-          "fps": 14,
+          "fps": 22.727,
+          "loop": false,
+          "next": "idle"
+        },
+        "pump": {
+          "frames": [
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24
+          ],
+          "fps": 20,
           "loop": false,
           "next": "idle"
         },
         "reload": {
           "frames": [
-            0
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35
           ],
-          "fps": 1,
+          "fps": 20.833,
+          "loop": false,
+          "next": "idle"
+        },
+        "raise": {
+          "frames": [
+            36,
+            37,
+            38,
+            39,
+            40
+          ],
+          "fps": 20,
           "loop": false,
           "next": "idle"
         }
       },
-      "parts": {
-        "mag": {
-          "sheet": "sprites/weapons/parts/mag_stick.png",
-          "w": 0.16,
-          "h": 0.28,
-          "x": 0.04,
-          "y": -0.16,
-          "z": 0.03,
-          "kick": [
-            0.01,
-            -0.34,
-            0.02
-          ]
-        }
-      }
+      "world": "sprites/weapons/world/autoshotgun.png"
     },
     "smg": {
-      "sheet": "sprites/weapons/smg.png",
-      "world": "sprites/weapons/world/smg.png",
-      "frameWidth": 721,
-      "frameHeight": 621,
-      "columns": 1,
-      "filter": "linear",
+      "sheet": "weapons/smg/sheets/view.png",
+      "frameWidth": 256,
+      "frameHeight": 192,
+      "columns": 8,
+      "filter": "nearest",
+      "rig": "weapons/smg/rig.json",
       "animations": {
         "idle": {
           "frames": [
-            0
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
           ],
-          "fps": 1,
+          "fps": 3.2,
           "loop": true
         },
         "fire": {
           "frames": [
-            0
+            8,
+            9,
+            10,
+            11
           ],
-          "fps": 14,
+          "fps": 33.333,
           "loop": false,
           "next": "idle"
         },
         "reload": {
           "frames": [
-            0
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31,
+            32
           ],
-          "fps": 1,
+          "fps": 14.815,
+          "loop": false,
+          "next": "idle"
+        },
+        "raise": {
+          "frames": [
+            33,
+            34,
+            35,
+            36,
+            37
+          ],
+          "fps": 20,
           "loop": false,
           "next": "idle"
         }
       },
-      "parts": {
-        "mag": {
-          "sheet": "sprites/weapons/parts/mag_stick.png",
-          "w": 0.16,
-          "h": 0.28,
-          "x": 0.04,
-          "y": -0.16,
-          "z": 0.03,
-          "kick": [
-            0.01,
-            -0.34,
-            0.02
-          ]
-        }
-      }
+      "world": "sprites/weapons/world/smg.png"
     },
     "nailgun": {
-      "sheet": "sprites/weapons/nailgun.png",
-      "world": "sprites/weapons/world/nailgun.png",
-      "frameWidth": 594,
-      "frameHeight": 448,
-      "columns": 1,
-      "filter": "linear",
+      "sheet": "weapons/nailgun/sheets/view.png",
+      "frameWidth": 256,
+      "frameHeight": 192,
+      "columns": 8,
+      "filter": "nearest",
+      "rig": "weapons/nailgun/rig.json",
       "animations": {
         "idle": {
           "frames": [
-            0
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
           ],
-          "fps": 1,
+          "fps": 3.2,
           "loop": true
         },
         "fire": {
           "frames": [
-            0
+            8,
+            9,
+            10,
+            11
           ],
-          "fps": 14,
+          "fps": 25,
           "loop": false,
           "next": "idle"
         },
         "reload": {
           "frames": [
-            0
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29
           ],
-          "fps": 1,
+          "fps": 14.783,
+          "loop": false,
+          "next": "idle"
+        },
+        "raise": {
+          "frames": [
+            30,
+            31,
+            32,
+            33,
+            34
+          ],
+          "fps": 20,
           "loop": false,
           "next": "idle"
         }
       },
-      "parts": {
-        "mag": {
-          "sheet": "sprites/weapons/parts/mag_stick.png",
-          "w": 0.16,
-          "h": 0.28,
-          "x": 0.04,
-          "y": -0.16,
-          "z": 0.03,
-          "kick": [
-            0.01,
-            -0.34,
-            0.02
-          ]
-        }
-      }
+      "world": "sprites/weapons/world/nailgun.png"
     },
     "flare": {
-      "sheet": "sprites/weapons/flare.png",
-      "world": "sprites/weapons/world/flare.png",
-      "frameWidth": 379,
-      "frameHeight": 288,
-      "columns": 1,
-      "filter": "linear",
+      "sheet": "weapons/flare/sheets/view.png",
+      "frameWidth": 256,
+      "frameHeight": 192,
+      "columns": 8,
+      "filter": "nearest",
+      "rig": "weapons/flare/rig.json",
       "animations": {
         "idle": {
           "frames": [
-            0
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
           ],
-          "fps": 1,
+          "fps": 3.2,
           "loop": true
         },
         "fire": {
           "frames": [
-            0
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16
           ],
-          "fps": 14,
+          "fps": 20,
           "loop": false,
           "next": "idle"
         },
         "reload": {
           "frames": [
-            0
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36
           ],
-          "fps": 1,
+          "fps": 15.2,
+          "loop": false,
+          "next": "idle"
+        },
+        "raise": {
+          "frames": [
+            37,
+            38,
+            39,
+            40,
+            41
+          ],
+          "fps": 20,
           "loop": false,
           "next": "idle"
         }
       },
-      "parts": {
-        "mag": {
-          "sheet": "sprites/weapons/parts/mag_stick.png",
-          "w": 0.16,
-          "h": 0.28,
-          "x": 0.04,
-          "y": -0.16,
-          "z": 0.03,
-          "kick": [
-            0.01,
-            -0.34,
-            0.02
-          ]
-        }
-      }
+      "world": "sprites/weapons/world/flare.png"
     }
   },
   "enemies": {
