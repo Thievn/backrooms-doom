@@ -1,0 +1,226 @@
+{
+ "version": 1,
+ "name": "flare",
+ "canvas": {
+  "width": 256,
+  "height": 192
+ },
+ "filter": "nearest",
+ "anchor": {
+  "x": 128,
+  "y": 192,
+  "note": "bottom-center of the canvas sits on the bottom edge of the view (behind the status bar)"
+ },
+ "crosshair": {
+  "x": 128,
+  "y": 37,
+  "note": "muzzle tip"
+ },
+ "units": "pixels in canvas space, +x right, +y down; tracks are offsets from the rest pose; root applies to every layer",
+ "note": "rare gun: single body layer (gun and hands together) plus flash; idle, fire, reload (dip out of view and back) and raise",
+ "layers": [
+  {
+   "name": "muzzle_flash",
+   "file": "layers/muzzle_flash.png",
+   "z": 0,
+   "pivot": {
+    "x": 128,
+    "y": 37
+   },
+   "visible": false
+  },
+  {
+   "name": "muzzle_flash_small",
+   "file": "layers/muzzle_flash_small.png",
+   "z": 1,
+   "pivot": {
+    "x": 128,
+    "y": 37
+   },
+   "visible": false
+  },
+  {
+   "name": "body",
+   "file": "layers/body.png",
+   "z": 2,
+   "pivot": {
+    "x": 128,
+    "y": 120
+   },
+   "visible": true
+  }
+ ],
+ "animations": {
+  "idle": {
+   "duration": 2.5,
+   "loop": true,
+   "bakeFrames": 8,
+   "tracks": {
+    "root": [
+     {
+      "t": 0,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "t": 0.62,
+      "x": 1,
+      "y": 1
+     },
+     {
+      "t": 1.25,
+      "x": 0,
+      "y": 2
+     },
+     {
+      "t": 1.88,
+      "x": -1,
+      "y": 1
+     },
+     {
+      "t": 2.5,
+      "x": 0,
+      "y": 0
+     }
+    ]
+   },
+   "sheet": {
+    "file": "sheets/idle.png",
+    "frameWidth": 256,
+    "frameHeight": 192,
+    "columns": 8,
+    "frames": 8,
+    "fps": 3.2
+   }
+  },
+  "fire": {
+   "duration": 0.4,
+   "bakeFrames": 9,
+   "peak": 0.02,
+   "tracks": {
+    "root": [
+     {
+      "t": 0,
+      "y": 0
+     },
+     {
+      "t": 0.072,
+      "y": 8
+     },
+     {
+      "t": 0.18000000000000002,
+      "y": -4
+     },
+     {
+      "t": 0.4,
+      "y": 0,
+      "ease": "out"
+     }
+    ],
+    "muzzle_flash": [
+     {
+      "t": 0,
+      "visible": true
+     },
+     {
+      "t": 0.05,
+      "visible": false
+     }
+    ],
+    "muzzle_flash_small": [
+     {
+      "t": 0,
+      "visible": false
+     },
+     {
+      "t": 0.05,
+      "visible": true
+     },
+     {
+      "t": 0.09,
+      "visible": false
+     }
+    ]
+   },
+   "events": [
+    {
+     "t": 0,
+     "name": "shot"
+    }
+   ],
+   "sheet": {
+    "file": "sheets/fire.png",
+    "frameWidth": 256,
+    "frameHeight": 192,
+    "columns": 8,
+    "frames": 9,
+    "fps": 20.0
+   }
+  },
+  "reload": {
+   "duration": 1.25,
+   "bakeFrames": 20,
+   "tracks": {
+    "root": [
+     {
+      "t": 0,
+      "y": 0
+     },
+     {
+      "t": 0.3125,
+      "y": 110,
+      "ease": "in"
+     },
+     {
+      "t": 0.8125,
+      "y": 110
+     },
+     {
+      "t": 1.25,
+      "y": 0,
+      "ease": "out"
+     }
+    ]
+   },
+   "events": [
+    {
+     "t": 0.5625,
+     "name": "reloadSound"
+    }
+   ],
+   "sheet": {
+    "file": "sheets/reload.png",
+    "frameWidth": 256,
+    "frameHeight": 192,
+    "columns": 8,
+    "frames": 20,
+    "fps": 15.2
+   }
+  },
+  "raise": {
+   "duration": 0.2,
+   "bakeFrames": 5,
+   "tracks": {
+    "root": [
+     {
+      "t": 0,
+      "y": 90
+     },
+     {
+      "t": 0.2,
+      "y": 0,
+      "ease": "out"
+     }
+    ]
+   },
+   "sheet": {
+    "file": "sheets/raise.png",
+    "frameWidth": 256,
+    "frameHeight": 192,
+    "columns": 5,
+    "frames": 5,
+    "fps": 20.0
+   }
+  }
+ }
+}
