@@ -8,6 +8,7 @@ export const DEFAULTS = {
   volume: 0.85,
   sfx: 1,
   ambience: 0.75,
+  music: 0.7,
   quality: 'medium',
   touch: 'auto',
   touchLook: 1.2,

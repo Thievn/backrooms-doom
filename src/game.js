@@ -125,7 +125,7 @@ export class Game {
 
   applySettings(settings) {
     this.settings = settings;
-    this.audio.setVolumes(settings.volume, settings.sfx, settings.ambience ?? 0.75);
+    this.audio.setVolumes(settings.volume, settings.sfx, settings.ambience ?? 0.75, settings.music ?? 0.7);
     const u = this.post.uniforms;
     if (settings.quality === 'low') {
       u.grain.value = 0.02;
@@ -386,6 +386,7 @@ export class Game {
     if (this.state !== 'playing' && this.state !== 'lobby') return;
     this.pausedFrom = this.state;
     this.state = 'paused';
+    this.audio.musicPlayer?.hold();
     this.input.unlock();
     this.ui.show('pause');
     const el = document.getElementById('seed-label');
@@ -398,14 +399,32 @@ export class Game {
   resume() {
     if (this.state !== 'paused') return;
     this.state = this.pausedFrom || 'playing';
+    this.audio.resume();
+    this.audio.musicPlayer?.releaseHold();
     this.ui.hideScreens();
     this.input.lock();
+  }
+
+  syncMusic(dt) {
+    const music = this.audio.musicPlayer;
+    if (!music) return;
+    if (this.state === 'paused' || document.hidden) {
+      music.hold();
+      return;
+    }
+    music.releaseHold();
+    const scene = this.state === 'title' ? 'title' : 'play';
+    const threat = this.state === 'playing' && this.enemies.some((e) => (
+      !e.dead && (e.state === 'chase' || e.state === 'attack' || e.state === 'pain')
+    ));
+    music.update(dt, { scene, threat });
   }
 
   frame(t) {
     const dt = Math.min(0.05, this._last ? (t - this._last) / 1000 : 0);
     this._last = t;
     if (this.state === 'boot') return;
+    this.syncMusic(dt);
     document.body.classList.toggle('ingame', this.state === 'playing' || this.state === 'lobby' || this.state === 'dying' || this.state === 'winning' || this.state === 'paused');
     this.elapsed += dt;
     if (this.input.pressed('Escape') && (this.state === 'playing' || this.state === 'lobby')) this.pause();

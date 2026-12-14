@@ -1,4 +1,5 @@
 import { TextureLoader } from 'three';
+import { createMusicPlayer } from './music.js';
 
 export function assetUrl(path) {
   const base = import.meta.env.BASE_URL || './';
@@ -28,7 +29,15 @@ export async function loadAll(manifest, audioCtx, onProgress) {
   const sfxIndex = await sfxRes.json();
   const sounds = sfxIndex.sounds.map((entry) => [entry.file.replace(/\.mp3$/i, ''), `sfx/${entry.file}`, !!entry.loop]);
   sounds.push(['melee', 'audio/melee.ogg', false]);
-  const total = paths.size + sounds.length;
+  let musicIndex = { tracks: [] };
+  try {
+    const musicRes = await fetch(assetUrl('assets/music/music.json'));
+    if (musicRes.ok) musicIndex = await musicRes.json();
+  } catch (err) {
+    console.warn(err);
+  }
+  const musicTracks = Array.isArray(musicIndex.tracks) ? musicIndex.tracks : [];
+  const total = paths.size + sounds.length + musicTracks.length;
   let done = 0;
   const tick = (label) => {
     done++;
@@ -58,5 +67,30 @@ export async function loadAll(manifest, audioCtx, onProgress) {
     tick(name);
   }));
 
-  return { textures, buffers, loops };
+  const music = [];
+  await Promise.all(musicTracks.map(async (entry) => {
+    const id = entry.id;
+    try {
+      const res = await fetch(assetUrl(`assets/music/${entry.file}`));
+      if (!res.ok) throw new Error(`Missing music ${entry.file}`);
+      const raw = await res.arrayBuffer();
+      music.push({
+        id,
+        buffer: await audioCtx.decodeAudioData(raw.slice(0)),
+        loop: entry.loop !== false,
+      });
+    } catch (err) {
+      console.warn(err);
+    }
+    tick(id || entry.file);
+  }));
+
+  return { textures, buffers, loops, music };
+}
+
+export function attachMusic(audio, tracks) {
+  const player = createMusicPlayer(audio);
+  player.setTracks(tracks);
+  audio.musicPlayer = player;
+  return player;
 }

@@ -5,8 +5,10 @@ export class AudioBus {
     this.master = this.ctx.createGain();
     this.sfx = this.ctx.createGain();
     this.ambient = this.ctx.createGain();
+    this.music = this.ctx.createGain();
     this.sfx.connect(this.master);
     this.ambient.connect(this.master);
+    this.music.connect(this.master);
     this.master.connect(this.ctx.destination);
     this.buffers = new Map();
     this.loopFlags = new Map();
@@ -14,6 +16,9 @@ export class AudioBus {
     this.master.gain.value = 0.85;
     this.sfx.gain.value = 1;
     this.ambient.gain.value = 0.75;
+    this.music.gain.value = 0.7;
+    this.bedBase = 0.55;
+    this.bedDuck = false;
     this.bedName = null;
     this.bed = null;
     this.heart = null;
@@ -33,10 +38,16 @@ export class AudioBus {
     return Promise.resolve();
   }
 
-  setVolumes(master, sfx, ambience = 0.75) {
+  setVolumes(master, sfx, ambience = 0.75, music = null) {
     this.master.gain.value = master;
     this.sfx.gain.value = sfx;
     this.ambient.gain.value = ambience;
+    if (music != null) this.music.gain.value = music;
+  }
+
+  setBedDuck(on) {
+    this.bedDuck = !!on;
+    this._applyBedGain();
   }
 
   startHum() {
@@ -56,11 +67,27 @@ export class AudioBus {
     src.buffer = buf;
     src.loop = this.loopFlags.get(name) !== false;
     const gain = this.ctx.createGain();
-    gain.gain.value = name.startsWith('ambience') || name.startsWith('breakroom') ? 0.55 : 0.4;
+    gain.gain.value = 0.0001;
+    this.bedBase = name.startsWith('ambience') || name.startsWith('breakroom') ? 0.55 : 0.4;
     src.connect(gain);
     gain.connect(this.ambient);
     src.start();
     this.bed = { src, gain };
+    this._applyBedGain();
+  }
+
+  _applyBedGain() {
+    if (!this.bed?.gain) return;
+    const target = (this.bedBase || 0.55) * (this.bedDuck ? 0.72 : 1);
+    const param = this.bed.gain.gain;
+    const now = this.ctx.currentTime;
+    try {
+      param.cancelScheduledValues(now);
+      param.setValueAtTime(param.value, now);
+      param.linearRampToValueAtTime(Math.max(0.0001, target), now + 0.6);
+    } catch {
+      param.value = target;
+    }
   }
 
   stopBed() {

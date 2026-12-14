@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import '@fontsource/special-elite/400.css';
 import '@fontsource/share-tech-mono/400.css';
 import './style.css';
-import { loadAll } from './assets.js';
+import { loadAll, attachMusic } from './assets.js';
 import { AudioBus } from './audio.js';
 import { Input } from './input.js';
 import { createPost } from './post.js';
@@ -40,6 +40,7 @@ function readSettings() {
   settings.volume = Number(document.getElementById('vol').value);
   settings.sfx = Number(document.getElementById('sfx').value);
   settings.ambience = Number(document.getElementById('ambience').value);
+  settings.music = Number(document.getElementById('music').value);
   settings.touchLook = Number(document.getElementById('touch-look').value);
   saveSettings(settings);
   paintTouch();
@@ -53,6 +54,7 @@ function paintSettings() {
   document.getElementById('vol').value = String(settings.volume);
   document.getElementById('sfx').value = String(settings.sfx);
   document.getElementById('ambience').value = String(settings.ambience ?? 0.75);
+  document.getElementById('music').value = String(settings.music ?? 0.7);
   document.getElementById('touch-look').value = String(settings.touchLook ?? 1.2);
   for (const button of document.querySelectorAll('#touch-mode button')) {
     button.classList.toggle('on', button.dataset.touch === (settings.touch || 'auto'));
@@ -131,7 +133,7 @@ function bind() {
   ui.on('btn-descend', () => { click(); game.descend(); });
   ui.on('btn-surface', () => { click(); game.showTitle(); });
   ui.on('btn-title', () => { click(); game.showTitle(); });
-  for (const id of ['sens', 'fov', 'vol', 'sfx', 'ambience', 'touch-look']) {
+  for (const id of ['sens', 'fov', 'vol', 'sfx', 'ambience', 'music', 'touch-look']) {
     document.getElementById(id).addEventListener('input', readSettings);
   }
   document.getElementById('invert').addEventListener('change', readSettings);
@@ -163,6 +165,11 @@ function bind() {
   });
   bindTouch({ input, settings });
   paintTouch();
+  window.addEventListener('pointerdown', () => { audio.resume(); }, { passive: true });
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) audio.musicPlayer?.hold();
+    else audio.resume().then(() => { if (game?.state !== 'paused') audio.musicPlayer?.releaseHold(); });
+  });
 }
 
 function paintTouch() {
@@ -181,7 +188,7 @@ async function boot() {
   const manifestRes = await fetch(`${import.meta.env.BASE_URL}assets/manifest.json`);
   if (!manifestRes.ok) throw new Error('manifest missing');
   const manifest = await manifestRes.json();
-  const { textures, buffers, loops } = await loadAll(manifest, audio.ctx, (p, label) => {
+  const { textures, buffers, loops, music } = await loadAll(manifest, audio.ctx, (p, label) => {
     ui.setLoad(0.08 + p * 0.9, label.split('/').pop());
   });
   for (const tex of Object.values(textures)) {
@@ -189,6 +196,11 @@ async function boot() {
     tex.anisotropy = 8;
   }
   audio.setBuffers(buffers, loops);
+  attachMusic(audio, music);
+  window.__levelZero = {
+    forceMusic(id) { audio.musicPlayer?.force(id); },
+    get music() { return audio.musicPlayer?.debugState() ?? null; },
+  };
   document.querySelectorAll('button').forEach((button) => {
     button.addEventListener('mouseenter', () => audio.play('ui_hover', { volume: 0.2 }));
   });
