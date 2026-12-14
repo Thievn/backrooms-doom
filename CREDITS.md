@@ -29,6 +29,12 @@ Walls are tinted in-game (mono-yellow on Level 0, dimmer on Level 1). The photog
 
 The muzzle flash and lamp glow are blurred from Ragnar Random’s shotgun muzzle, same CC0 pack.
 
+Pistol slide, shotgun pump, and rifle charging handle are cut from those same sheets so each piece can move on its own. The sawed-off, auto shotgun, nail gun, and flare gun viewmodels are the same CC0 frames, shortened or recolored, still in the original hands. The SMG viewmodel is the rifle sheet with a stick magazine. Floor icons for those guns are a separate CC0 set.
+
+| Rare-gun floor icons | Kay Lousberg, “2D Guns” | CC0 | https://opengameart.org/content/2d-guns |
+
+The stick magazine used on reload is `magazine2.png` from that pack, graded to gray.
+
 | Class faces and mannequins | knekko, “The Major Guy” (based on the CC0 character heads by the same author) | CC0 | https://opengameart.org/content/the-major-guy |
 
 The six class sheets are hue variants of that face grid, packed into the 19-frame layout documented in PLAN.md. The mannequin outfits are the same sheet’s full-body sprite with the uniform recolored. Both are placeholders for PixelLab art.
@@ -43,7 +49,13 @@ Sheets in `public/assets/sprites/` are packed from those sources. The manifest d
 | Creature voices (hound, howler, smiler, plus the player hurt/death takes derived from them) | Ogrebane | CC0 | https://opengameart.org/content/monster-sound-effects-pack |
 | Doors, metal impacts, computer blips, slime | Kenney | CC0 | https://opengameart.org/content/sci-fi-sounds |
 
-Footsteps, the dry-fire click, reload, pickup, flashlight, and melee are short edits of Kenney’s impact and door files (pitch and a low-pass), still CC0. The fluorescent hum and the low-health heartbeat are synthesized in the game; they are not samples.
+The fist swing (`public/assets/audio/melee.ogg`) is a short edit of Kenney’s impact, still CC0. The other Kenney, Ogrebane, and Tabasco clips were replaced by the files below.
+
+## Sound effects (ElevenLabs)
+
+Sound effects generated with ElevenLabs for Thievn. These are the files in `public/assets/sfx/`, indexed by `sfx.json` (each entry has a file name, a description, and a loop flag). The break room, Level 0, and Level 1 beds loop. So does the low-sanity heartbeat.
+
+The faint draft near a vent is synthesized noise in the audio engine. It is not one of the ElevenLabs files.
 
 ## Fonts
 

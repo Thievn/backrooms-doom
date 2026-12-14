@@ -176,9 +176,16 @@ export function buildWorld(scene, level, tex, mats) {
     }
   }
 
+  const secretDoors = new Set(
+    (level.secrets || [])
+      .filter((sec) => sec.door && !sec.open)
+      .map((sec) => `${sec.door.axis}:${sec.door.x},${sec.door.y}`),
+  );
+
   for (let y = 0; y <= level.H; y++) {
     for (let x = 0; x < level.W; x++) {
       if (!level.hWall[y][x]) continue;
+      if (secretDoors.has(`h:${x},${y}`)) continue;
       const cx = ox + (x + 0.5) * s;
       const cz = oz + y * s;
       const jitter = 0.9 + ((x * 3 + y * 5) % 7) * 0.015;
@@ -189,6 +196,7 @@ export function buildWorld(scene, level, tex, mats) {
   for (let y = 0; y < level.H; y++) {
     for (let x = 0; x <= level.W; x++) {
       if (!level.vWall[y][x]) continue;
+      if (secretDoors.has(`v:${x},${y}`)) continue;
       const cx = ox + x * s;
       const cz = oz + (y + 0.5) * s;
       const jitter = 0.9 + ((x * 5 + y * 3) % 7) * 0.015;
@@ -208,6 +216,76 @@ export function buildWorld(scene, level, tex, mats) {
     const bz = c.z + b.oz;
     pushBox(boxes, bx, 0.28, bz, 0.7, 0.56, 0.7, 0.7, 1);
     addAabb(bx - 0.35, bz - 0.35, bx + 0.35, bz + 0.35);
+  }
+
+  const secretBlocks = [];
+  const secretMovers = [];
+  const offMat = concreteMat.clone();
+  offMat.color = new THREE.Color(spec.red ? 0x4a3030 : 0xc8b48a);
+  for (const sec of level.secrets || []) {
+    const cell = cellCenter(level, sec.x, sec.y);
+    if ((sec.type === 'panel' || sec.type === 'closet') && sec.door) {
+      const horizontal = sec.door.axis === 'h';
+      const edge = horizontal
+        ? { x: ox + (sec.door.x + 0.5) * s, z: oz + sec.door.y * s }
+        : { x: ox + sec.door.x * s, z: oz + (sec.door.y + 0.5) * s };
+      const gap = 0.1;
+      const height = Hgt - gap;
+      const geo = horizontal
+        ? new THREE.BoxGeometry(s * 0.92, height, 0.12)
+        : new THREE.BoxGeometry(0.12, height, s * 0.92);
+      const mesh = new THREE.Mesh(geo, sec.type === 'closet' ? metalMat : offMat);
+      mesh.position.set(edge.x, gap + height / 2, edge.z);
+      root.add(mesh);
+      const block = {
+        id: sec.id,
+        minX: edge.x - (horizontal ? s * 0.46 : 0.2),
+        maxX: edge.x + (horizontal ? s * 0.46 : 0.2),
+        minZ: edge.z - (horizontal ? 0.2 : s * 0.46),
+        maxZ: edge.z + (horizontal ? 0.2 : s * 0.46),
+        gone: false,
+      };
+      secretBlocks.push(block);
+      const normal = horizontal ? [0, 0, sec.y >= sec.door.y ? -1 : 1] : [sec.x >= sec.door.x ? -1 : 1, 0, 0];
+      secretMovers.push({
+        id: sec.id,
+        type: sec.type,
+        mesh,
+        block,
+        base: mesh.position.clone(),
+        normal,
+        openT: 0,
+        opening: false,
+        cell,
+      });
+    } else if (sec.type === 'vent' && sec.door) {
+      const horizontal = sec.door.axis === 'h';
+      const edge = horizontal
+        ? { x: ox + (sec.door.x + 0.5) * s, z: oz + sec.door.y * s }
+        : { x: ox + sec.door.x * s, z: oz + (sec.door.y + 0.5) * s };
+      const lintelH = Hgt - 1.05;
+      const geo = horizontal
+        ? new THREE.BoxGeometry(s * 0.96, lintelH, 0.16)
+        : new THREE.BoxGeometry(0.16, lintelH, s * 0.96);
+      const mesh = new THREE.Mesh(geo, metalMat);
+      mesh.position.set(edge.x, 1.05 + lintelH / 2, edge.z);
+      root.add(mesh);
+      secretBlocks.push({
+        id: sec.id,
+        vent: true,
+        minX: edge.x - (horizontal ? s * 0.48 : 0.22),
+        maxX: edge.x + (horizontal ? s * 0.48 : 0.22),
+        minZ: edge.z - (horizontal ? 0.22 : s * 0.48),
+        maxZ: edge.z + (horizontal ? 0.22 : s * 0.48),
+        gone: false,
+      });
+      secretMovers.push({ id: sec.id, type: 'vent', mesh, cell, opening: false, openT: 1 });
+    } else if (sec.type === 'passage') {
+      const plate = new THREE.Mesh(new THREE.BoxGeometry(0.9, 1.4, 0.06), offMat);
+      plate.position.set(cell.x + s * 0.42, 1.15, cell.z);
+      root.add(plate);
+      secretMovers.push({ id: sec.id, type: 'passage', mesh: plate, cell, opening: false, openT: 1 });
+    }
   }
 
   const exitC = cellCenter(level, level.exit.x, level.exit.y);
@@ -284,6 +362,21 @@ export function buildWorld(scene, level, tex, mats) {
   const color = new THREE.Color();
   const exitLightPos = new THREE.Vector3(exitC.x, 0.7, exitC.z);
 
+  let crouching = false;
+
+  function blocked(x, z, radius, list) {
+    for (const a of list) {
+      if (a.gone) continue;
+      if (a.vent && crouching) continue;
+      const cx = Math.max(a.minX, Math.min(x, a.maxX));
+      const cz = Math.max(a.minZ, Math.min(z, a.maxZ));
+      const dx = x - cx;
+      const dz = z - cz;
+      if (dx * dx + dz * dz < radius * radius) return true;
+    }
+    return false;
+  }
+
   function hits(x, z, radius) {
     const pad = 4;
     const x0 = Math.floor((x - radius) / pad);
@@ -303,6 +396,7 @@ export function buildWorld(scene, level, tex, mats) {
         }
       }
     }
+    if (blocked(x, z, radius, secretBlocks)) return true;
     return false;
   }
 
@@ -375,6 +469,15 @@ export function buildWorld(scene, level, tex, mats) {
       glows.setMatrixAt(i, dummy.matrix);
     }
     glows.instanceMatrix.needsUpdate = true;
+    for (const mover of secretMovers) {
+      if (!mover.opening || !mover.base) continue;
+      mover.openT = Math.min(1, mover.openT + 0.04);
+      mover.mesh.position.set(
+        mover.base.x + mover.normal[0] * mover.openT * 1.35,
+        mover.base.y,
+        mover.base.z + mover.normal[2] * mover.openT * 1.35,
+      );
+    }
     return ranked;
   }
   update.focus = { x: exitC.x, z: exitC.z };
@@ -409,6 +512,64 @@ export function buildWorld(scene, level, tex, mats) {
     lightLevelAt,
     hits,
     move,
+    setCrouch(v) { crouching = !!v; },
+    secrets: secretMovers,
+    openSecret(id) {
+      const mover = secretMovers.find((m) => m.id === id);
+      if (!mover || mover.opening) return false;
+      mover.opening = true;
+      if (mover.block) mover.block.gone = true;
+      return true;
+    },
+    raySecret(x, z, dx, dz) {
+      let best = null;
+      let bestT = 4.2;
+      for (const mover of secretMovers) {
+        if (mover.type !== 'panel' || mover.opening) continue;
+        const sec = (level.secrets || []).find((s) => s.id === mover.id);
+        if (!sec?.door) continue;
+        const door = sec.door;
+        let t = null;
+        if (door.axis === 'v') {
+          if (Math.abs(dx) < 1e-5) continue;
+          t = (ox + door.x * s - x) / dx;
+          const hz = z + dz * t;
+          const z0 = oz + door.y * s;
+          if (hz < z0 - 0.15 || hz > z0 + s + 0.15) continue;
+        } else {
+          if (Math.abs(dz) < 1e-5) continue;
+          t = (oz + door.y * s - z) / dz;
+          const hx = x + dx * t;
+          const x0 = ox + door.x * s;
+          if (hx < x0 - 0.15 || hx > x0 + s + 0.15) continue;
+        }
+        if (t > 0.15 && t < bestT) {
+          bestT = t;
+          best = sec;
+        }
+      }
+      return best ? { secret: best, t: bestT } : null;
+    },
+    nearestSecret(x, z, yaw) {
+      let best = null;
+      let bestD = 1.65;
+      const fx = -Math.sin(yaw);
+      const fz = -Math.cos(yaw);
+      for (const mover of secretMovers) {
+        if (mover.type === 'passage' || mover.type === 'vent') continue;
+        if (mover.opening) continue;
+        const px = mover.base ? mover.base.x : mover.cell.x;
+        const pz = mover.base ? mover.base.z : mover.cell.z;
+        const dx = px - x;
+        const dz = pz - z;
+        const dist = Math.hypot(dx, dz);
+        if (dist > bestD) continue;
+        if (dist > 0.2 && (dx / dist) * fx + (dz / dist) * fz < 0.35) continue;
+        bestD = dist;
+        best = (level.secrets || []).find((s) => s.id === mover.id) || null;
+      }
+      return best;
+    },
     exitLightPos,
     dispose() {
       scene.remove(root);

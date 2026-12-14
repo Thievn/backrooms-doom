@@ -1,3 +1,5 @@
+import { RARE_WEAPONS } from './balance.js';
+
 export function mulberry32(seed) {
   let a = seed >>> 0;
   return function rng() {
@@ -391,21 +393,18 @@ export function generateLevel(seed, spec) {
   const along = (t) => path[Math.min(path.length - 1, Math.max(1, Math.floor(path.length * t)))];
 
   const pickups = [];
-  const shotgunCell = along(0.34);
-  const rifleCell = along(0.68);
+  const shotgunCell = along(0.28 + rng() * 0.12);
+  const rifleCell = along(0.62 + rng() * 0.14);
   claim(shotgunCell.x, shotgunCell.y);
   if (!taken(rifleCell.x, rifleCell.y)) claim(rifleCell.x, rifleCell.y);
-  pickups.push({ kind: 'weapon', weapon: 'shotgun', ...shotgunCell });
+  pickups.push({ kind: 'weapon', weapon: 'shotgun', rarity: 'uncommon', ...shotgunCell });
   if (rifleCell.x !== shotgunCell.x || rifleCell.y !== shotgunCell.y) {
-    pickups.push({ kind: 'weapon', weapon: 'rifle', ...rifleCell });
+    pickups.push({ kind: 'weapon', weapon: 'rifle', rarity: 'uncommon', ...rifleCell });
   } else {
     const alt = along(0.8);
-    pickups.push({ kind: 'weapon', weapon: 'rifle', ...alt });
+    pickups.push({ kind: 'weapon', weapon: 'rifle', rarity: 'uncommon', ...alt });
     claim(alt.x, alt.y);
   }
-  pickups.push({ kind: 'shells', ...along(0.4) });
-  pickups.push({ kind: 'bullets', ...along(0.55) });
-  pickups.push({ kind: 'bullets', ...along(0.75) });
 
   const pool = [];
   for (let y = 0; y < H; y++) {
@@ -416,20 +415,100 @@ export function generateLevel(seed, spec) {
     }
   }
   shuffle(rng, pool);
-  const extras = [
-    'health', 'health', 'health', 'armor', 'armor',
-    'almond', 'almond', 'battery', 'battery', 'battery',
-    'bullets', 'bullets', 'shells', 'shells', 'health',
-  ];
-  if (spec.red) extras.push('health', 'almond', 'shells', 'battery');
+
+  const openWeights = [['common', 58], ['uncommon', 27], ['rare', 12], ['legendary', 3]];
+  const openTable = {
+    common: ['bullets', 'shells', 'health', 'health', 'bullets'],
+    uncommon: ['armor', 'almond', 'battery', 'shells', 'bullets'],
+    rare: ['armor', 'almond', 'battery', 'health'],
+    legendary: ['weapon'],
+  };
+  function rarityOf(weights) {
+    let total = 0;
+    for (const pair of weights) total += pair[1];
+    let roll = rng() * total;
+    for (const [name, weight] of weights) {
+      roll -= weight;
+      if (roll <= 0) return name;
+    }
+    return weights[0][0];
+  }
+  function rareWeapon() {
+    return RARE_WEAPONS[(rng() * RARE_WEAPONS.length) | 0];
+  }
+  function pushKind(kind, cell, rarity, amount) {
+    if (kind === 'weapon') {
+      pickups.push({ kind: 'weapon', weapon: rareWeapon(), rarity, x: cell.x, y: cell.y });
+    } else {
+      pickups.push({ kind, rarity, amount, x: cell.x, y: cell.y });
+    }
+    claim(cell.x, cell.y);
+  }
+
+  const extraCount = (spec.red ? 16 : 14) + ((rng() * 5) | 0);
+  let openRare = false;
   let pi = 0;
-  for (const kind of extras) {
-    if (pi >= pool.length) break;
-    const c = pool[pi++];
-    pickups.push({ kind, x: c.x, y: c.y });
-    claim(c.x, c.y);
+  for (let n = 0; n < extraCount && pi < pool.length; n++) {
+    const rar = rarityOf(openWeights);
+    const table = openTable[rar];
+    const kind = table[(rng() * table.length) | 0];
+    const amount = rar === 'legendary' || rar === 'rare' ? (kind === 'health' ? 1 : 2) : 1;
+    if (kind === 'weapon') openRare = true;
+    pushKind(kind, pool[pi++], rar, amount);
+  }
+  if (!openRare && rng() < 0.28 && pi < pool.length) {
+    pushKind('weapon', pool[pi++], 'rare', 1);
   }
   for (const card of cards) pickups.push({ kind: 'card', ...card });
+
+  const secretTypes = ['panel', 'vent', 'passage', 'closet'];
+  shuffle(rng, secretTypes);
+  const secrets = [];
+  const wantSecrets = spec.red ? 4 : 5;
+  const secretPool = dead.filter((c) => !taken(c.x, c.y) && c.d > 4);
+  shuffle(rng, secretPool);
+  const secretWeights = [['uncommon', 22], ['rare', 50], ['legendary', 28]];
+  for (const cell of secretPool) {
+    if (secrets.length >= wantSecrets) break;
+    const nbs = neighbors(level, cell.x, cell.y);
+    if (nbs.length !== 1) continue;
+    const nb = { x: nbs[0][0], y: nbs[0][1] };
+    const type = secretTypes[secrets.length % secretTypes.length];
+    let door = null;
+    if (cell.y === nb.y) door = { axis: 'v', x: Math.max(cell.x, nb.x), y: cell.y };
+    else door = { axis: 'h', x: cell.x, y: Math.max(cell.y, nb.y) };
+    const sealed = type === 'panel' || type === 'closet';
+    if (sealed) {
+      if (door.axis === 'h') level.hWall[door.y][door.x] = true;
+      else level.vWall[door.y][door.x] = true;
+    }
+    const rar = rarityOf(secretWeights);
+    const secret = {
+      id: secrets.length,
+      type,
+      x: cell.x,
+      y: cell.y,
+      door,
+      open: !sealed,
+      found: false,
+      hint: type === 'vent' ? 'draft' : type === 'passage' ? 'texture' : type === 'panel' ? 'flicker' : 'metal',
+    };
+    secrets.push(secret);
+    claim(cell.x, cell.y);
+    if (rar === 'legendary' || (rar === 'rare' && rng() < 0.62)) {
+      pickups.push({ kind: 'weapon', weapon: rareWeapon(), rarity: rar, secret: secret.id, x: cell.x, y: cell.y });
+    } else if (rar === 'rare') {
+      pickups.push({ kind: 'armor', rarity: rar, secret: secret.id, x: cell.x, y: cell.y });
+      pickups.push({ kind: 'almond', rarity: rar, amount: 2, secret: secret.id, x: cell.x, y: cell.y });
+    } else {
+      const kind = rng() < 0.5 ? 'almond' : 'armor';
+      pickups.push({ kind, rarity: rar, amount: 1, secret: secret.id, x: cell.x, y: cell.y });
+    }
+    if (secret.hint === 'flicker') {
+      const lamp = lights.find((L) => L.x === nb.x && L.y === nb.y);
+      if (lamp && lamp.mode === 'on') lamp.mode = 'flicker';
+    }
+  }
 
   function spawn(type, count, pred) {
     const out = [];
@@ -464,6 +543,7 @@ export function generateLevel(seed, spec) {
   level.pillars = pillars;
   level.boxes = boxes;
   level.pickups = pickups;
+  level.secrets = secrets;
   level.enemies = enemies;
   level.rooms = rooms;
   level.dist = dist;

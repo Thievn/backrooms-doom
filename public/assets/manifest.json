@@ -76,6 +76,32 @@
           "loop": false,
           "next": "idle"
         }
+      },
+      "viewSheet": "sprites/weapons/parts/pistol_body.png",
+      "viewFrameWidth": 594,
+      "viewFrameHeight": 448,
+      "parts": {
+        "slide": {
+          "sheet": "sprites/weapons/parts/pistol_slide.png",
+          "kick": [
+            -0.075,
+            0.04,
+            0.01
+          ]
+        },
+      "mag": {
+        "sheet": "sprites/weapons/parts/mag_stick.png",
+        "w": 0.12,
+        "h": 0.2,
+        "x": 0.06,
+        "y": -0.02,
+        "z": 0.03,
+        "kick": [
+          0.01,
+          -0.34,
+          0.02
+        ]
+      }
       }
     },
     "shotgun": {
@@ -111,6 +137,32 @@
           "fps": 4,
           "loop": false,
           "next": "idle"
+        }
+      },
+      "viewSheet": "sprites/weapons/parts/shotgun_body.png",
+      "viewFrameWidth": 379,
+      "viewFrameHeight": 288,
+      "parts": {
+        "pump": {
+          "sheet": "sprites/weapons/parts/shotgun_pump.png",
+          "kick": [
+            0.09,
+            -0.05,
+            0.01
+          ]
+        },
+        "mag": {
+          "sheet": "sprites/weapons/parts/mag_stick.png",
+          "w": 0.16,
+          "h": 0.28,
+          "x": 0.02,
+          "y": -0.12,
+          "z": 0.03,
+          "kick": [
+            0.01,
+            -0.34,
+            0.02
+          ]
         }
       }
     },
@@ -151,6 +203,32 @@
           "loop": false,
           "next": "idle"
         }
+      },
+      "viewSheet": "sprites/weapons/parts/rifle_body.png",
+      "viewFrameWidth": 721,
+      "viewFrameHeight": 621,
+      "parts": {
+        "bolt": {
+          "sheet": "sprites/weapons/parts/rifle_bolt.png",
+          "kick": [
+            -0.045,
+            -0.03,
+            0.015
+          ]
+        },
+        "mag": {
+          "sheet": "sprites/weapons/parts/mag_stick.png",
+          "w": 0.16,
+          "h": 0.28,
+          "x": 0.04,
+          "y": -0.22,
+          "z": 0.03,
+          "kick": [
+            0.01,
+            -0.34,
+            0.02
+          ]
+        }
       }
     },
     "fist": {
@@ -176,6 +254,247 @@
           "fps": 12,
           "loop": false,
           "next": "idle"
+        }
+      },
+      "parts": {}
+    },
+    "sawedoff": {
+      "sheet": "sprites/weapons/sawedoff.png",
+      "world": "sprites/weapons/world/sawedoff.png",
+      "frameWidth": 379,
+      "frameHeight": 288,
+      "columns": 1,
+      "filter": "linear",
+      "animations": {
+        "idle": {
+          "frames": [
+            0
+          ],
+          "fps": 1,
+          "loop": true
+        },
+        "fire": {
+          "frames": [
+            0
+          ],
+          "fps": 14,
+          "loop": false,
+          "next": "idle"
+        },
+        "reload": {
+          "frames": [
+            0
+          ],
+          "fps": 1,
+          "loop": false,
+          "next": "idle"
+        }
+      },
+      "parts": {
+        "mag": {
+          "sheet": "sprites/weapons/parts/mag_stick.png",
+          "w": 0.16,
+          "h": 0.28,
+          "x": 0.04,
+          "y": -0.16,
+          "z": 0.03,
+          "kick": [
+            0.01,
+            -0.34,
+            0.02
+          ]
+        }
+      }
+    },
+    "autoshotgun": {
+      "sheet": "sprites/weapons/autoshotgun.png",
+      "world": "sprites/weapons/world/autoshotgun.png",
+      "frameWidth": 379,
+      "frameHeight": 288,
+      "columns": 1,
+      "filter": "linear",
+      "animations": {
+        "idle": {
+          "frames": [
+            0
+          ],
+          "fps": 1,
+          "loop": true
+        },
+        "fire": {
+          "frames": [
+            0
+          ],
+          "fps": 14,
+          "loop": false,
+          "next": "idle"
+        },
+        "reload": {
+          "frames": [
+            0
+          ],
+          "fps": 1,
+          "loop": false,
+          "next": "idle"
+        }
+      },
+      "parts": {
+        "mag": {
+          "sheet": "sprites/weapons/parts/mag_stick.png",
+          "w": 0.16,
+          "h": 0.28,
+          "x": 0.04,
+          "y": -0.16,
+          "z": 0.03,
+          "kick": [
+            0.01,
+            -0.34,
+            0.02
+          ]
+        }
+      }
+    },
+    "smg": {
+      "sheet": "sprites/weapons/smg.png",
+      "world": "sprites/weapons/world/smg.png",
+      "frameWidth": 721,
+      "frameHeight": 621,
+      "columns": 1,
+      "filter": "linear",
+      "animations": {
+        "idle": {
+          "frames": [
+            0
+          ],
+          "fps": 1,
+          "loop": true
+        },
+        "fire": {
+          "frames": [
+            0
+          ],
+          "fps": 14,
+          "loop": false,
+          "next": "idle"
+        },
+        "reload": {
+          "frames": [
+            0
+          ],
+          "fps": 1,
+          "loop": false,
+          "next": "idle"
+        }
+      },
+      "parts": {
+        "mag": {
+          "sheet": "sprites/weapons/parts/mag_stick.png",
+          "w": 0.16,
+          "h": 0.28,
+          "x": 0.04,
+          "y": -0.16,
+          "z": 0.03,
+          "kick": [
+            0.01,
+            -0.34,
+            0.02
+          ]
+        }
+      }
+    },
+    "nailgun": {
+      "sheet": "sprites/weapons/nailgun.png",
+      "world": "sprites/weapons/world/nailgun.png",
+      "frameWidth": 594,
+      "frameHeight": 448,
+      "columns": 1,
+      "filter": "linear",
+      "animations": {
+        "idle": {
+          "frames": [
+            0
+          ],
+          "fps": 1,
+          "loop": true
+        },
+        "fire": {
+          "frames": [
+            0
+          ],
+          "fps": 14,
+          "loop": false,
+          "next": "idle"
+        },
+        "reload": {
+          "frames": [
+            0
+          ],
+          "fps": 1,
+          "loop": false,
+          "next": "idle"
+        }
+      },
+      "parts": {
+        "mag": {
+          "sheet": "sprites/weapons/parts/mag_stick.png",
+          "w": 0.16,
+          "h": 0.28,
+          "x": 0.04,
+          "y": -0.16,
+          "z": 0.03,
+          "kick": [
+            0.01,
+            -0.34,
+            0.02
+          ]
+        }
+      }
+    },
+    "flare": {
+      "sheet": "sprites/weapons/flare.png",
+      "world": "sprites/weapons/world/flare.png",
+      "frameWidth": 379,
+      "frameHeight": 288,
+      "columns": 1,
+      "filter": "linear",
+      "animations": {
+        "idle": {
+          "frames": [
+            0
+          ],
+          "fps": 1,
+          "loop": true
+        },
+        "fire": {
+          "frames": [
+            0
+          ],
+          "fps": 14,
+          "loop": false,
+          "next": "idle"
+        },
+        "reload": {
+          "frames": [
+            0
+          ],
+          "fps": 1,
+          "loop": false,
+          "next": "idle"
+        }
+      },
+      "parts": {
+        "mag": {
+          "sheet": "sprites/weapons/parts/mag_stick.png",
+          "w": 0.16,
+          "h": 0.28,
+          "x": 0.04,
+          "y": -0.16,
+          "z": 0.03,
+          "kick": [
+            0.01,
+            -0.34,
+            0.02
+          ]
         }
       }
     }
@@ -677,36 +996,6 @@
         }
       }
     }
-  },
-  "audio": {
-    "pistol": "audio/pistol.ogg",
-    "shotgun": "audio/shotgun.ogg",
-    "rifle": "audio/rifle.ogg",
-    "dryfire": "audio/dryfire.ogg",
-    "reload": "audio/reload.ogg",
-    "melee": "audio/melee.ogg",
-    "pickup": "audio/pickup.ogg",
-    "keycard": "audio/keycard.ogg",
-    "hurt": "audio/hurt.ogg",
-    "death": "audio/death.ogg",
-    "door": "audio/door.ogg",
-    "flashlight": "audio/flashlight.ogg",
-    "almond": "audio/almond.ogg",
-    "ui": "audio/ui.ogg",
-    "weapon_up": "audio/weapon_up.ogg",
-    "foot1": "audio/foot1.ogg",
-    "foot2": "audio/foot2.ogg",
-    "foot3": "audio/foot3.ogg",
-    "foot4": "audio/foot4.ogg",
-    "hound": "audio/hound.ogg",
-    "hound_attack": "audio/hound_attack.ogg",
-    "hound_die": "audio/hound_die.ogg",
-    "howler": "audio/howler.ogg",
-    "howler_scream": "audio/howler_scream.ogg",
-    "howler_die": "audio/howler_die.ogg",
-    "smiler": "audio/smiler.ogg",
-    "smiler_attack": "audio/smiler_attack.ogg",
-    "smiler_die": "audio/smiler_die.ogg"
   },
   "faces": {
     "wanderer": {

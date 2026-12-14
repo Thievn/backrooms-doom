@@ -26,7 +26,9 @@ Playable from the title screen through Level 0 and an optional descent into Leve
 - [x] Asset manifest for swapping PixelLab (or any) sprite sheets without code changes
 - [x] Vite static build, no server required
 
-Not in v1, on purpose: streaming infinite chunks, a saved mid-run position, the next-phase lobby and classes, or the levels listed under Future levels. Multiplayer is not a web milestone. It belongs to the Roblox Studio port. The web build stays single-player.
+Not in v1, on purpose: streaming infinite chunks, a saved mid-run position, or the levels listed under Future levels.
+
+The web version is its own game going forward. It stays single-player for now. The Roblox version will be a separate build of the same idea (Roblox hosts the servers). Do not add a game server to this repo.
 
 ## Core systems
 
@@ -118,9 +120,23 @@ That is 19 frames. Row 0 is the top of the sheet. With `columns: 19` the sheet i
 
 Priority when several could apply: dead, then ouch, then grin, then low sanity, then the health stage with a look direction. Look left or right for about a second after damage from that side, then back to center. Grin for about a second after a weapon pickup.
 
+## Viewmodels, sound, and secrets
+
+In the build. The web game is the product. Roblox, later, is a separate port of the same idea, not a replacement for this one.
+
+- [x] First-person guns are anchored to the bottom of the view. The sprite continues past the edge of the screen on ultrawide and on short windows. Idle bob, sprint bob, sway, recoil, a reload dip, and a raise when you switch.
+- [x] Gun parts are separate sprites in the manifest (`viewSheet`, `parts.slide`, `parts.pump`, `parts.bolt`, `parts.mag`). PixelLab replaces the PNG. The pistol slide racks and locks back when the mag is empty. The shotgun pump cycles after a shot. The rifle charging handle pulls. Every gun drops the mag on a reload.
+- DragonBones was not a clean fit. Its Three.js runtime targets an old Three API and fights r170. The rig above is the skeletal stand-in: one bone per part, transforms only, art from the manifest.
+- [x] Audio reads `public/assets/sfx/sfx.json` (file, description, loop). Master, effects, and ambience sliders are in settings. Ambience beds: break room, Level 0 hum, Level 1 warehouse. Low sanity loops `low_sanity_heartbeat`. Enemy sounds are positional. Footsteps pick `footstep_carpet_1/2/3`. Hooks cover guns, reload, dry fire, switch, pickups, keycards, doors, the stairwell, flashlight click and burn-out, each enemy, hurt, death, UI, class select, and each ability. The fist swing is the one leftover Kenney clip (`audio/melee.ogg`); it is not in sfx.json.
+- [x] Each run rolls loot on weighted tiers: common, uncommon, rare, legendary. Ammo, health, armor, and almond water change every seed. Shotgun and rifle still appear, but not on the same tiles. A rare weapon can also sit in the open.
+- [x] Several hidden spots per floor, different each seed: a loose panel (E or a shot slides it), a vent you crouch through, a dead-end side passage, a closet that wants a keycard. The closet does not spend the card. Secret rooms bias toward rare weapons (sawed-off, auto shotgun, SMG, nail gun, flare gun), armor, and almond water. Hints are a flicker, a wall that is not the wallpaper, or a faint draft. A toast says secret found. Death and win screens show `SECRETS n/m` for that floor.
+- [x] Enemies sometimes drop ammo or a small pickup.
+
+Rare-gun art: the viewmodels are the existing CC0 first-person sheets, cut or recolored so the gun stays in the hand. The pickup on the floor is Kay Lousberg’s CC0 side-view gun, so a drop reads as that weapon. Both paths are in the manifest (`sheet` and `world`).
+
 ## Next phase
 
-Approved, and ahead of new levels. The web game stays single-player. Check these off only when they are in a build you can play.
+The break room, classes, and Doom face are in. Check these off only when they are in a build you can play.
 
 - [x] Break-room lobby that works solo
 - [x] Six classes, chosen from mannequins
@@ -129,7 +145,7 @@ Approved, and ahead of new levels. The web game stays single-player. Check these
 
 ### Multiplayer is the Roblox port
 
-**Multiplayer is planned for the Roblox Studio version. Roblox handles the servers. The web version stays single-player for now.** Do not add a game server, WebSocket stack, or room codes to the Vite app.
+**The web version is its own game.** It stays single-player. **The Roblox version will be a separate build of the same idea.** Roblox handles servers when that port exists. Do not add a game server, WebSocket stack, or room codes to the Vite app.
 
 Why this split: Vercel functions cannot hold a long-lived socket, and a second host (Colyseus, PartyKit, a VPS) is an ongoing cost the owner does not want on the web build. Roblox already runs authoritative servers, parties, and invites. The web build is the single-player prototype and the art/feel reference.
 

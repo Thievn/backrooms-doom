@@ -38,6 +38,7 @@ function readSettings() {
   settings.fov = Number(document.getElementById('fov').value);
   settings.volume = Number(document.getElementById('vol').value);
   settings.sfx = Number(document.getElementById('sfx').value);
+  settings.ambience = Number(document.getElementById('ambience').value);
   saveSettings(settings);
   game?.applySettings(settings);
 }
@@ -48,6 +49,7 @@ function paintSettings() {
   document.getElementById('fov').value = String(settings.fov);
   document.getElementById('vol').value = String(settings.volume);
   document.getElementById('sfx').value = String(settings.sfx);
+  document.getElementById('ambience').value = String(settings.ambience ?? 0.75);
   for (const button of document.querySelectorAll('.quality button')) {
     button.classList.toggle('on', button.dataset.q === settings.quality);
   }
@@ -56,8 +58,7 @@ function paintSettings() {
 function bind() {
   const click = () => {
     audio.resume();
-    audio.startHum();
-    audio.play('ui', { volume: 0.35 });
+    audio.play('ui_click', { volume: 0.4 });
   };
   ui.on('btn-enter', () => {
     click();
@@ -85,7 +86,7 @@ function bind() {
   ui.on('btn-descend', () => { click(); game.descend(); });
   ui.on('btn-surface', () => { click(); game.showTitle(); });
   ui.on('btn-title', () => { click(); game.showTitle(); });
-  for (const id of ['sens', 'fov', 'vol', 'sfx']) {
+  for (const id of ['sens', 'fov', 'vol', 'sfx', 'ambience']) {
     document.getElementById(id).addEventListener('input', readSettings);
   }
   document.getElementById('invert').addEventListener('change', readSettings);
@@ -97,7 +98,7 @@ function bind() {
       }
       saveSettings(settings);
       game.applySettings(settings);
-      audio.play('ui', { volume: 0.3 });
+      audio.play('ui_click', { volume: 0.3 });
     });
   }
   canvas.addEventListener('click', () => {
@@ -110,14 +111,17 @@ async function boot() {
   const manifestRes = await fetch(`${import.meta.env.BASE_URL}assets/manifest.json`);
   if (!manifestRes.ok) throw new Error('manifest missing');
   const manifest = await manifestRes.json();
-  const { textures, buffers } = await loadAll(manifest, audio.ctx, (p, label) => {
+  const { textures, buffers, loops } = await loadAll(manifest, audio.ctx, (p, label) => {
     ui.setLoad(0.08 + p * 0.9, label.split('/').pop());
   });
   for (const tex of Object.values(textures)) {
     if (tex.image) tex.colorSpace = THREE.SRGBColorSpace;
     tex.anisotropy = 8;
   }
-  audio.setBuffers(buffers);
+  audio.setBuffers(buffers, loops);
+  document.querySelectorAll('button').forEach((button) => {
+    button.addEventListener('mouseenter', () => audio.play('ui_hover', { volume: 0.2 }));
+  });
   game = new Game({ renderer, scene, camera, post, audio, input, ui, manifest, textures });
   game.applySettings(settings);
   game.bootTitle();

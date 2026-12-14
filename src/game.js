@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { LEVELS, PLAYER, WEAPONS, CARD_COLORS } from './balance.js';
+import { LEVELS, PLAYER, WEAPONS, GUN_ORDER, CARD_COLORS } from './balance.js';
 import { CLASSES, classOf } from './classes.js';
 import { buildLobby } from './lobby.js';
 import { assetUrl } from './assets.js';
@@ -8,9 +8,10 @@ import { buildWorld } from './world.js';
 import { createEnemies, updateEnemies, damageEnemy } from './enemies.js';
 import { createPickups } from './pickups.js';
 import { FramePlayer } from './sprites.js';
+import { createViewRig } from './viewmodel.js';
 import { loadBest, saveBest, pixelRatioFor } from './settings.js';
 
-const GUNS = ['pistol', 'shotgun', 'rifle'];
+const GUNS = GUN_ORDER;
 
 function clamp(v, a, b) {
   return Math.max(a, Math.min(b, v));
@@ -94,42 +95,15 @@ export class Game {
     this.spot.target.position.set(0, 0, -1);
     this.camera.add(this.spot.target);
 
-    this.view = new THREE.Group();
-    this.camera.add(this.view);
-    this.models = {};
-    for (const [id, def] of Object.entries(manifest.weapons)) {
-      const frames = new FramePlayer(def, textures[def.sheet], { soft: true });
-      const aspect = def.frameWidth / def.frameHeight;
-      const mesh = new THREE.Mesh(new THREE.PlaneGeometry(aspect, 1), frames.mat);
-      mesh.frustumCulled = false;
-      mesh.renderOrder = 20;
-      mesh.visible = false;
-      frames.set('idle', true);
-      this.view.add(mesh);
-      this.models[id] = { frames, mesh };
-    }
-    const mtex = textures[manifest.fx.muzzle].clone();
-    mtex.colorSpace = THREE.SRGBColorSpace;
-    this.muzzle = new THREE.Mesh(
-      new THREE.PlaneGeometry(0.42, 0.42),
-      new THREE.MeshBasicMaterial({
-        map: mtex,
-        transparent: true,
-        blending: THREE.AdditiveBlending,
-        depthTest: false,
-        depthWrite: false,
-        toneMapped: false,
-      }),
-    );
-    this.muzzle.visible = false;
-    this.muzzle.renderOrder = 21;
-    this.muzzle.frustumCulled = false;
-    this.view.add(this.muzzle);
+    this.rig = createViewRig(this.camera, manifest, textures, (def, tex) => new FramePlayer(def, tex, { soft: true }));
+    this.view = this.rig.view;
+    this.models = this.rig.models;
+    this.muzzle = this.rig.muzzle;
     this.scene.add(this.camera);
 
     this.camera.rotation.order = 'YXZ';
     this.camera.fov = 82;
-    this.camera.near = 0.08;
+    this.camera.near = 0.04;
     this.camera.far = 90;
 
     input.onLockChange = (locked) => {
@@ -147,7 +121,7 @@ export class Game {
 
   applySettings(settings) {
     this.settings = settings;
-    this.audio.setVolumes(settings.volume, settings.sfx);
+    this.audio.setVolumes(settings.volume, settings.sfx, settings.ambience ?? 0.75);
     const u = this.post.uniforms;
     if (settings.quality === 'low') {
       u.grain.value = 0.02;
@@ -234,8 +208,8 @@ export class Game {
       lightOn: false,
       bullets: carry?.bullets ?? 48,
       shells: carry?.shells ?? 0,
-      mag: carry?.mag ? { ...carry.mag } : { pistol: 12, shotgun: 0, rifle: 0 },
-      unlocked: carry?.unlocked ? { ...carry.unlocked } : { fist: true, pistol: true, shotgun: false, rifle: false },
+      mag: { ...Object.fromEntries(Object.keys(WEAPONS).map((id) => [id, id === 'pistol' ? WEAPONS.pistol.mag : 0])), ...(carry?.mag || {}) },
+      unlocked: { ...Object.fromEntries(Object.keys(WEAPONS).map((id) => [id, id === 'fist' || id === 'pistol'])), ...(carry?.unlocked || {}) },
       weapon: 'pistol',
       cards: 0,
       cardHave: [false, false, false],
@@ -250,7 +224,11 @@ export class Game {
     this.applyClassStart(!!carry);
     this.time = 0;
     this.kills = 0;
+    this.secretsFound = 0;
+    this.breathT = 2.2;
     this.damage = 0;
+    if (mode === 'title') this.audio.stopBed();
+    else this.audio.setBed(spec.red ? 'ambience_level1_warehouse' : 'ambience_level0_fluorescent_hum');
     this.toldLight = false;
     this.hintT = 14;
     this.gun = { cooldown: 0, reloading: false, reloadT: 0, recoil: 0, swayX: 0, swayY: 0, bob: 0, flash: 0 };
@@ -275,7 +253,7 @@ export class Game {
 
   enterLobby() {
     this.audio.resume();
-    this.audio.startHum();
+    this.audio.setBed('breakroom_ambience');
     this.clearRun();
     const maps = {
       wall: this.maps(this.manifest.materials.wall),
@@ -374,7 +352,6 @@ export class Game {
 
   start(seed = randomSeed(), index = 0, carry = null) {
     this.audio.resume();
-    this.audio.startHum();
     this.openLevel(seed, index, carry, 'play');
     this.input.lock();
   }
@@ -439,7 +416,7 @@ export class Game {
     const fwd = this._tmp;
     this.camera.getWorldDirection(fwd);
     this.audio.setListener(p.x, 1.58, p.z, fwd.x, fwd.y, fwd.z);
-    this.audio.setHum(0.02);
+    this.audio.setDraft(0, 0, 0, 0);
   }
 
   update(dt) {
@@ -459,11 +436,11 @@ export class Game {
     if (input.pressed('KeyF')) {
       p.lightOn = !p.lightOn;
       if (p.battery <= 0) p.lightOn = false;
-      this.audio.play('flashlight', { volume: 0.6 });
+      this.audio.play('flashlight_click', { volume: 0.6 });
     }
-    if (input.pressed('Digit1')) this.select('pistol');
-    if (input.pressed('Digit2')) this.select('shotgun');
-    if (input.pressed('Digit3')) this.select('rifle');
+    GUNS.forEach((id, i) => {
+      if (input.pressed(`Digit${i + 1}`)) this.select(id);
+    });
     if (input.pressed('KeyV')) {
       if (p.weapon === 'fist') this.select(this.lastGun || 'pistol');
       else {
@@ -508,6 +485,7 @@ export class Game {
     if (input.down('KeyD')) { mx += rightX; mz += rightZ; }
     if (input.down('KeyA')) { mx -= rightX; mz -= rightZ; }
     const moving = mx !== 0 || mz !== 0;
+    this.world.setCrouch?.(crouch);
     if (moving) {
       const len = Math.hypot(mx, mz) || 1;
       const step = this.world.move(p.x, p.z, (mx / len) * speed * dt, (mz / len) * speed * dt, PLAYER.radius);
@@ -517,7 +495,14 @@ export class Game {
       this.step -= dt;
       if (this.step <= 0) {
         this.step = sprint ? 0.3 : crouch ? 0.62 : 0.46;
-        this.audio.play(`foot${1 + (this.stepN++ % 4)}`, { volume: crouch ? 0.16 : 0.34, rate: 0.94 + Math.random() * 0.12 });
+        this.audio.play(`footstep_carpet_${1 + (this.stepN++ % 3)}`, { volume: crouch ? 0.16 : 0.34, rate: 0.94 + Math.random() * 0.12 });
+        if (sprint) {
+          this.breathT -= 1;
+          if (this.breathT <= 0) {
+            this.breathT = 4;
+            this.audio.play('sprint_breath', { volume: 0.28, rate: 0.96 + Math.random() * 0.08 });
+          }
+        }
       }
     }
     for (const e of this.enemies) {
@@ -548,6 +533,7 @@ export class Game {
       p.battery -= 8 * dt * (classOf(p.classId).batteryMul ?? 1);
       if (p.battery <= 0) {
         p.battery = 0;
+        if (p.lightOn) this.audio.play('flashlight_burn_sizzle', { volume: 0.55 });
         p.lightOn = false;
       }
     }
@@ -574,6 +560,7 @@ export class Game {
       onKill: (e) => {
         this.kills += 1;
         this.hitMark = 0.12;
+        this.dropFromEnemy(e);
       },
     });
     this.heard = false;
@@ -604,7 +591,7 @@ export class Game {
       if (p.cards >= spec.cards) this.beginWin();
       else if (this.lockMsg <= 0) {
         this.ui.toast(`Stairwell locked — ${p.cards}/${spec.cards} keycards`);
-        this.audio.play('dryfire', { volume: 0.4, rate: 0.7 });
+        this.audio.play('dry_fire', { volume: 0.4, rate: 0.7 });
         this.lockMsg = 2.4;
       }
     }
@@ -616,20 +603,15 @@ export class Game {
     this.time += dt;
     this.hintT -= dt;
     if (this.hintT <= 0) this.ui.setHint('');
-    if (p.health < 34) {
-      this.heart -= dt;
-      if (this.heart <= 0) {
-        this.heart = 0.48 + p.health * 0.012;
-        this.audio.heartbeat();
-      }
-    }
+    this.audio.setHeartbeat(p.sanity < 32, 1 - p.sanity / 32);
     this.damage = Math.max(0, this.damage - dt * 1.5);
     this.hitMark = Math.max(0, this.hitMark - dt);
     this.tickClass(dt);
     this.syncCamera(moving, sprint, crouch, aim);
     this.placeLights();
-    this.syncView(dt, moving);
+    this.syncView(dt, moving, sprint, aim);
     this.syncHud(cell);
+    this.touchSecrets(p, cell);
     if (this.ui.mapOpen() && cell) {
       this.ui.drawMap(this.level, { cell, yaw: p.yaw }, this.visited, this.level.cards.map((c, i) => ({
         ...c,
@@ -639,7 +621,6 @@ export class Game {
     const fwd = this._tmp;
     this.camera.getWorldDirection(fwd);
     this.audio.setListener(this.camera.position.x, this.camera.position.y, this.camera.position.z, fwd.x, fwd.y, fwd.z);
-    this.audio.setHum(0.008 + this.world.lightLevelAt(p.x, p.z, 0) * 0.028);
     const mad = 1 - p.sanity / 100;
     const u = this.post.uniforms;
     u.time.value = this.elapsed;
@@ -656,14 +637,15 @@ export class Game {
     const p = this.player;
     if (!p.unlocked[id]) {
       this.ui.toast('Not in your hands yet.');
-      this.audio.play('dryfire', { volume: 0.35, rate: 1.4 });
+      this.audio.play('dry_fire', { volume: 0.35, rate: 1.4 });
       return;
     }
     if (p.weapon !== id) {
       p.weapon = id;
       this.gun.reloading = false;
-      this.models[id].frames.set('idle', true);
-      this.audio.play('weapon_up', { volume: 0.45, rate: 1 });
+      this.rig.idle(id);
+      this.rig.raise();
+      this.audio.play('weapon_switch', { volume: 0.45, rate: 1 });
     }
   }
 
@@ -673,19 +655,18 @@ export class Game {
     if (!w?.ammo || this.gun.reloading) return;
     if (this.player.mag[id] >= w.mag) return;
     if (this.player[w.ammo] <= 0) {
-      this.audio.play('dryfire', { volume: 0.45 });
+      this.audio.play('dry_fire', { volume: 0.45 });
       return;
     }
     this.gun.reloading = true;
     this.gun.reloadT = 0;
-    this.models[id].frames.set('reload', true);
-    this.audio.play('reload', { volume: 0.55, rate: w.perShell ? 1.2 : 1 });
+    this.rig.reload(id);
+    this.audio.play(w.reloadSound || 'pistol_reload', { volume: 0.55, rate: w.perShell ? 1.15 : 1 });
   }
 
   handleWeapon(dt, moving, aim) {
     const id = this.player.weapon;
     const w = WEAPONS[id];
-    const model = this.models[id];
     this.gun.cooldown = Math.max(0, this.gun.cooldown - dt);
     this.gun.recoil *= Math.exp(-dt * 9);
     this.gun.flash = Math.max(0, this.gun.flash - dt);
@@ -696,12 +677,12 @@ export class Game {
           if (this.player.mag[id] < w.mag && this.player.shells > 0) {
             this.player.mag[id] += 1;
             this.player.shells -= 1;
-            this.audio.play('reload', { volume: 0.4, rate: 1.25 });
+            this.audio.play(w.reloadSound || 'shotgun_pump', { volume: 0.4, rate: 1.15 });
           }
           this.gun.reloadT = 0;
           if (this.player.mag[id] >= w.mag || this.player.shells <= 0) {
             this.gun.reloading = false;
-            model.frames.set('idle', true);
+            this.rig.idle(id);
           }
         }
       } else if (this.gun.reloadT >= w.reload) {
@@ -710,7 +691,8 @@ export class Game {
         this.player[w.ammo] -= take;
         this.player.mag[id] += take;
         this.gun.reloading = false;
-        model.frames.set('idle', true);
+        this.rig.idle(id);
+        if (this.models[id]?.parts?.slide) this.rig.fire(id);
       }
     }
     const fire = this.input.fire();
@@ -719,28 +701,24 @@ export class Game {
       if (w.melee) {
         this.melee(w);
         this.gun.cooldown = w.cooldown;
-        model.frames.set('fire', true);
+        this.rig.fire(id);
         this.gun.recoil = w.kick;
       } else if ((this.player.mag[id] || 0) > 0) {
         this.player.mag[id] -= 1;
         this.shoot(w, aim);
         this.gun.cooldown = w.cooldown;
         this.heard = true;
-        model.frames.set('fire', true);
+        this.rig.fire(id);
         this.gun.recoil = w.kick;
-        this.gun.flash = id === 'shotgun' ? 0 : 0.045;
-        this.audio.play(id === 'rifle' ? 'rifle' : id, { volume: id === 'shotgun' ? 0.85 : 0.62, rate: 0.96 + Math.random() * 0.07 });
+        this.gun.flash = w.pellets > 1 ? 0 : 0.045;
+        this.audio.play(w.fireSound || 'pistol_fire', { volume: w.pellets > 1 ? 0.85 : 0.62, rate: 0.96 + Math.random() * 0.07 });
+        if (id === 'shotgun' || id === 'sawedoff') this.audio.play('shotgun_pump', { volume: 0.45, rate: 1 });
       } else if (w.ammo && this.player[w.ammo] > 0) this.tryReload();
       else {
-        this.audio.play('dryfire', { volume: 0.5 });
+        this.audio.play('dry_fire', { volume: 0.5 });
         this.gun.cooldown = 0.22;
       }
     }
-    if (!this.gun.reloading && model.frames.anim.name !== 'fire') {
-      if (aim && model.frames.def.animations.aim) model.frames.set('aim');
-      else if (model.frames.anim.name === 'aim') model.frames.set('idle', true);
-    }
-    model.frames.update(dt, 0);
   }
 
   shoot(w, aim) {
@@ -761,6 +739,11 @@ export class Game {
       const wall = castWall(this.level, origin.x, origin.z, dir.x, dir.z, 48);
       let best = null;
       let bestT = wall;
+      const panel = this.world.raySecret?.(origin.x, origin.z, dir.x, dir.z);
+      if (panel && panel.t < bestT) {
+        bestT = panel.t;
+        this.tryOpenSecret(panel.secret, 'shot');
+      }
       for (const e of this.enemies) {
         if (e.dead) continue;
         const t = rayCylinder(origin.x, origin.y, origin.z, dir, e);
@@ -773,8 +756,22 @@ export class Game {
         damageEnemy(best, w.damage, this.audio, () => {
           this.kills += 1;
           this.hitMark = 0.14;
+          this.dropFromEnemy(best);
         });
         this.hitMark = 0.08;
+      } else if (w.burn) {
+        const hx = origin.x + dir.x * bestT;
+        const hz = origin.z + dir.z * bestT;
+        for (const e of this.enemies) {
+          if (e.dead || e.type !== 'smiler') continue;
+          if (Math.hypot(e.x - hx, e.z - hz) < 2.4) {
+            damageEnemy(e, 40, this.audio, () => {
+              this.kills += 1;
+              this.hitMark = 0.14;
+              this.dropFromEnemy(e);
+            });
+          }
+        }
       }
     }
   }
@@ -808,7 +805,7 @@ export class Game {
     if (!tick) {
       this.player.invuln = 0.38;
       this.damage = Math.min(1, this.damage + 0.55);
-      this.audio.play('hurt', { volume: 0.75, rate: 0.94 + Math.random() * 0.12 });
+      this.audio.play('player_hurt', { volume: 0.75, rate: 0.94 + Math.random() * 0.12 });
       this.gun.recoil = Math.max(this.gun.recoil, 0.02);
       this.noteDamage(from);
     } else this.damage = Math.max(this.damage, 0.25);
@@ -816,7 +813,7 @@ export class Game {
       this.player.health = 0;
       this.state = 'dying';
       this.deathT = 0;
-      this.audio.play('death', { volume: 0.8 });
+      this.audio.play('player_death', { volume: 0.8 });
       this.ui.setMap(false);
     }
   }
@@ -826,51 +823,117 @@ export class Game {
     item.mesh.visible = false;
     const p = this.player;
     if (item.kind === 'health') {
-      p.health = Math.min(100, p.health + 28);
-      this.ui.toast('Medkit +28');
-      this.audio.play('pickup', { volume: 0.6 });
+      const med = 28 * (item.amount || 1);
+      p.health = Math.min(100, p.health + med);
+      this.ui.toast(`Medkit +${med}`);
+      this.audio.play('pickup_health_almond_water', { volume: 0.6 });
     } else if (item.kind === 'armor') {
-      p.armor = Math.min(100, p.armor + 50);
-      this.ui.toast('Armor +50');
-      this.audio.play('pickup', { volume: 0.55, rate: 0.8 });
+      const add = 50 * (item.amount || 1);
+      p.armor = Math.min(100, p.armor + add);
+      this.ui.toast(`Armor +${add}`);
+      this.audio.play('pickup_armor', { volume: 0.55 });
     } else if (item.kind === 'almond') {
-      const mul = classOf(p.classId).almondMul ?? 1;
+      const mul = (classOf(p.classId).almondMul ?? 1) * (item.amount || 1);
       p.sanity = Math.min(100, p.sanity + Math.round(42 * mul));
       p.health = Math.min(100, p.health + Math.round(8 * (mul > 1 ? 1.4 : 1)));
       this.ui.toast('Almond water');
-      this.audio.play('almond', { volume: 0.7 });
+      this.audio.play('pickup_health_almond_water', { volume: 0.7 });
     } else if (item.kind === 'battery') {
       p.battery = Math.min(classOf(p.classId).batteryMax || 100, p.battery + 46);
       this.ui.toast('Cells +46');
-      this.audio.play('pickup', { volume: 0.45, rate: 1.3 });
+      this.audio.play('pickup_ammo', { volume: 0.45, rate: 1.15 });
     } else if (item.kind === 'bullets') {
-      p.bullets += Math.round(20 * (classOf(p.classId).ammoMul ?? 1));
-      this.ui.toast('Rounds +20');
-      this.audio.play('pickup', { volume: 0.5 });
+      const add = Math.round(20 * (item.amount || 1) * (classOf(p.classId).ammoMul ?? 1));
+      p.bullets += add;
+      this.ui.toast(`Rounds +${add}`);
+      this.audio.play('pickup_ammo', { volume: 0.5 });
     } else if (item.kind === 'shells') {
-      p.shells += Math.round(6 * (classOf(p.classId).ammoMul ?? 1));
-      this.ui.toast('Shells +6');
-      this.audio.play('pickup', { volume: 0.55, rate: 0.85 });
+      const add = Math.round(6 * (item.amount || 1) * (classOf(p.classId).ammoMul ?? 1));
+      p.shells += add;
+      this.ui.toast(`Shells +${add}`);
+      this.audio.play('pickup_ammo', { volume: 0.55, rate: 0.9 });
     } else if (item.kind === 'card') {
       p.cardHave[item.color] = true;
       p.cards = p.cardHave.filter(Boolean).length;
       this.ui.toast(`Keycard ${p.cards}/${this.level.spec.cards}`);
-      this.audio.play('keycard', { volume: 0.7 });
+      this.audio.play('pickup_keycard', { volume: 0.7 });
     } else if (item.kind === 'weapon') {
+      const wpn = WEAPONS[item.weapon];
       p.unlocked[item.weapon] = true;
-      if (item.weapon === 'shotgun') {
-        p.mag.shotgun = Math.max(p.mag.shotgun, 4);
-        p.shells += 8;
-      }
-      if (item.weapon === 'rifle') {
-        p.mag.rifle = Math.max(p.mag.rifle, 30);
-        p.bullets += 30;
+      if (wpn && !wpn.melee) {
+        p.mag[item.weapon] = Math.max(p.mag[item.weapon] || 0, wpn.mag);
+        if (wpn.ammo) p[wpn.ammo] += wpn.mag;
       }
       this.select(item.weapon);
       if (p.face) p.face.grin = 1.1;
-      this.ui.toast(WEAPONS[item.weapon].name);
-      this.audio.play('weapon_up', { volume: 0.7 });
+      this.ui.toast(wpn?.name || item.weapon);
+      this.audio.play('weapon_switch', { volume: 0.7 });
     }
+  }
+
+  dropFromEnemy(e) {
+    if (!e || !this.pickups?.spawnAt) return;
+    const roll = Math.random();
+    if (roll < 0.12) this.pickups.spawnAt(Math.random() < 0.65 ? 'bullets' : 'shells', e.x, e.z);
+    else if (roll < 0.17) this.pickups.spawnAt(Math.random() < 0.5 ? 'health' : 'almond', e.x, e.z);
+  }
+
+  markSecret(secret) {
+    if (!secret || secret.found) return;
+    secret.found = true;
+    this.secretsFound = (this.secretsFound || 0) + 1;
+    const total = this.level?.secrets?.length || this.secretsFound;
+    this.ui.toast(`Secret found  ${this.secretsFound}/${total}`);
+  }
+
+  tryOpenSecret(secret, how) {
+    if (!secret || secret.open) return;
+    if (secret.type !== 'panel' && secret.type !== 'closet') return;
+    if (how === 'shot' && secret.type !== 'panel') return;
+    if (secret.type === 'closet' && this.player.cards < 1) {
+      this.ui.toast('The closet is locked.');
+      this.audio.play('dry_fire', { volume: 0.45 });
+      return;
+    }
+    if (secret.door) {
+      if (secret.door.axis === 'h') this.level.hWall[secret.door.y][secret.door.x] = false;
+      else this.level.vWall[secret.door.y][secret.door.x] = false;
+    }
+    secret.open = true;
+    this.world.openSecret?.(secret.id);
+    this.audio.play('door_unlock', { volume: 0.65 });
+    this.markSecret(secret);
+  }
+
+  touchSecrets(p, cell) {
+    if (!this.level?.secrets || !this.world?.nearestSecret) return;
+    let draft = 0;
+    let draftAt = null;
+    for (const s of this.level.secrets) {
+      if ((s.type === 'vent' || s.type === 'passage') && cell && s.x === cell.x && s.y === cell.y) this.markSecret(s);
+      if (s.hint === 'draft' && !s.found) {
+        const c = cellCenter(this.level, s.x, s.y);
+        const d = Math.hypot(c.x - p.x, c.z - p.z);
+        if (d < 7 && 1 - d / 7 > draft) {
+          draft = 1 - d / 7;
+          draftAt = c;
+        }
+      }
+      if (s.type === 'vent' && s.door && cell) {
+        const nx = s.door.axis === 'v' ? (s.door.x === s.x ? s.x - 1 : s.door.x) : s.x;
+        const ny = s.door.axis === 'h' ? (s.door.y === s.y ? s.y - 1 : s.door.y) : s.y;
+        const atMouth = (cell.x === nx && cell.y === ny) || (cell.x === s.x && cell.y === s.y);
+        const crouching = this.input.down('KeyC') || this.input.down('ControlLeft');
+        if (atMouth && !crouching && !s.found) this.ui.setPrompt('CROUCH — VENT');
+      }
+    }
+    if (draftAt) this.audio.setDraft(draftAt.x, 0.35, draftAt.z, draft * 0.55);
+    const near = this.world.nearestSecret(p.x, p.z, p.yaw);
+    if (near && !near.open) {
+      if (near.type === 'closet' && p.cards < 1) this.ui.setPrompt('LOCKED CLOSET');
+      else this.ui.setPrompt(near.type === 'closet' ? 'E  OPEN CLOSET' : 'E  LOOSE PANEL');
+      if (this.input.pressed('KeyE')) this.tryOpenSecret(near, 'use');
+    } else if (this.input.pressed('KeyE') && near) this.tryOpenSecret(near, 'use');
   }
 
   flashAt(x, z) {
@@ -923,25 +986,28 @@ export class Game {
     this.camera.updateProjectionMatrix();
   }
 
-  syncView(dt, moving) {
+  syncView(dt, moving, sprint = false, aim = false) {
     const id = this.player.weapon;
     const w = WEAPONS[id];
-    const model = this.models[id];
-    for (const key of Object.keys(this.models)) this.models[key].mesh.visible = key === id;
-    const bob = Math.sin(this.gun.bob) * (moving ? 0.02 : 0.004);
-    const side = Math.cos(this.gun.bob * 0.5) * (moving ? 0.012 : 0);
-    model.mesh.position.set(
-      w.view.x + this.gun.swayX + side,
-      w.view.y + bob + this.gun.swayY,
-      w.view.z + this.gun.recoil * 1.6,
-    );
-    model.mesh.scale.set(w.view.height, w.view.height, 1);
-    this.muzzle.visible = this.gun.flash > 0;
-    if (this.muzzle.visible) {
-      this.muzzle.position.set(w.view.x - 0.02, w.view.y + w.view.height * 0.28, w.view.z - 0.08);
-      this.muzzle.material.opacity = this.gun.flash / 0.045;
-    }
-    this.view.visible = true;
+    this.rig.update(dt, {
+      id,
+      weapon: w,
+      fov: this.camera.fov,
+      aspect: this.camera.aspect,
+      moving,
+      sprint,
+      aim,
+      bob: this.gun.bob,
+      swayX: this.gun.swayX,
+      swayY: this.gun.swayY,
+      recoil: this.gun.recoil,
+      reloading: this.gun.reloading,
+      reloadT: this.gun.reloadT,
+      reloadDur: w.reload || 1,
+      mag: this.player.mag[id] || 0,
+      flash: this.gun.flash,
+      visible: true,
+    });
   }
 
   syncHud(cell) {
@@ -977,9 +1043,12 @@ export class Game {
       faceCols: faceDef?.columns || 19,
       slots: [
         { id: 'fist', label: 'V', on: id === 'fist', have: true },
-        { id: 'pistol', label: '1', on: id === 'pistol', have: p.unlocked.pistol },
-        { id: 'shotgun', label: '2', on: id === 'shotgun', have: p.unlocked.shotgun },
-        { id: 'rifle', label: '3', on: id === 'rifle', have: p.unlocked.rifle },
+        ...GUNS.filter((gun) => gun === 'pistol' || gun === 'shotgun' || gun === 'rifle' || p.unlocked[gun]).map((gun) => ({
+          id: gun,
+          label: WEAPONS[gun].slot,
+          on: id === gun,
+          have: !!p.unlocked[gun],
+        })),
       ],
       time: fmtTime(this.time),
       health: p.health,
@@ -1020,7 +1089,8 @@ export class Game {
     if (this.state !== 'playing') return;
     this.state = 'winning';
     this.winT = 0;
-    this.audio.play('door', { volume: 0.8 });
+    this.audio.play('door_unlock', { volume: 0.7 });
+    this.audio.play('stairwell_exit', { volume: 0.85 });
     this.ui.setMap(false);
   }
 
@@ -1051,6 +1121,7 @@ export class Game {
       `KILLS ${this.kills}`,
       `SANITY ${Math.ceil(this.player.sanity)}`,
       `SCORE ${score}`,
+      `SECRETS ${this.secretsFound || 0}/${this.level?.secrets?.length || 0}`,
       best === score ? 'NEW BEST' : `BEST ${best}`,
     ];
     if (won && this.levelIndex === 0) {
@@ -1128,6 +1199,7 @@ export class Game {
     if (input.down('KeyD')) { mx += rightX; mz += rightZ; }
     if (input.down('KeyA')) { mx -= rightX; mz -= rightZ; }
     const moving = mx !== 0 || mz !== 0;
+    this.world.setCrouch?.(crouch);
     if (moving) {
       const len = Math.hypot(mx, mz) || 1;
       const step = this.world.move(p.x, p.z, (mx / len) * speed * dt, (mz / len) * speed * dt, PLAYER.radius);
@@ -1164,7 +1236,7 @@ export class Game {
     const fwd = this._tmp;
     this.camera.getWorldDirection(fwd);
     this.audio.setListener(this.camera.position.x, this.camera.position.y, this.camera.position.z, fwd.x, fwd.y, fwd.z);
-    this.audio.setHum(0.018);
+    this.audio.setDraft(0, 0, 0, 0);
     this.hintT -= dt;
     if (this.hintT <= 0) this.ui.setHint('');
   }
@@ -1176,21 +1248,21 @@ export class Game {
     this.world.lampMat?.color.set(klass.color);
     this.world.screenMat?.color.set(klass.color);
     this.ui.toast(`${klass.name} — ${klass.ability}. ${klass.blurb}`);
-    this.audio.play('keycard', { volume: 0.45, rate: 1.15 });
+    this.audio.play('class_select', { volume: 0.7 });
   }
 
   useAbility() {
     const p = this.player;
     const klass = classOf(p.classId);
     if ((p.abilityT || 0) > 0) {
-      this.audio.play('dryfire', { volume: 0.35, rate: 1.5 });
+      this.audio.play('dry_fire', { volume: 0.35, rate: 1.5 });
       return;
     }
     p.abilityT = klass.cooldown;
     if (klass.burst) {
       p.burst = klass.burst;
       this.ui.toast('Sprint burst');
-      this.audio.play('weapon_up', { volume: 0.4, rate: 1.4 });
+      this.audio.play('ability_sprint_burst', { volume: 0.7 });
     } else if (klass.gasTime) {
       this.dropGas(klass);
     } else if (klass.stun) {
@@ -1216,7 +1288,7 @@ export class Game {
     this.scene.add(mesh);
     this.gases.push({ x: this.player.x, z: this.player.z, r: klass.gasRadius, t: klass.gasTime, mul: 0.45, mesh, life: klass.gasTime });
     this.ui.toast('Gas cloud');
-    this.audio.play('almond', { volume: 0.4, rate: 0.6 });
+    this.audio.play('ability_gas_cloud', { volume: 0.7 });
   }
 
   baton(klass) {
@@ -1240,7 +1312,7 @@ export class Game {
       hit = true;
     }
     this.ui.toast(hit ? 'Baton connects' : 'Baton swing');
-    this.audio.play('melee', { volume: 0.7, rate: 0.8 });
+    this.audio.play('ability_stun_baton', { volume: 0.75 });
   }
 
   ping(klass) {
@@ -1267,7 +1339,7 @@ export class Game {
       n += 1;
     }
     this.ui.toast(n ? `Ping — ${n} nearby` : 'Ping — nothing close');
-    this.audio.play('ui', { volume: 0.6, rate: 1.4 });
+    this.audio.play('ability_scavenger_ping', { volume: 0.7 });
   }
 
   dropKit(klass) {
@@ -1285,7 +1357,7 @@ export class Game {
     this.scene.add(mesh);
     this.kits.push({ x: this.player.x, z: this.player.z, mesh, heal: klass.kitHeal });
     this.ui.toast('Heal kit down');
-    this.audio.play('pickup', { volume: 0.5, rate: 1.2 });
+    this.audio.play('ability_heal_kit', { volume: 0.7 });
   }
 
   dropFlare(klass) {
@@ -1300,7 +1372,7 @@ export class Game {
     this.scene.add(mesh);
     this.flares.push({ x: this.player.x, z: this.player.z, t: klass.flareTime, mesh });
     this.ui.toast('Flare');
-    this.audio.play('flashlight', { volume: 0.5, rate: 0.7 });
+    this.audio.play('ability_flare', { volume: 0.75 });
   }
 
   tickClass(dt) {
@@ -1336,7 +1408,7 @@ export class Game {
         kit.mesh.removeFromParent();
         kit.gone = true;
         this.ui.toast(`Kit +${kit.heal}`);
-        this.audio.play('pickup', { volume: 0.6 });
+        this.audio.play('pickup_health_almond_water', { volume: 0.6 });
       }
     }
     this.kits = this.kits.filter((k) => !k.gone);
@@ -1408,11 +1480,10 @@ export class Game {
       },
       giveAll() {
         const p = game.player;
-        p.unlocked.shotgun = true;
-        p.unlocked.rifle = true;
-        p.mag.pistol = 12;
-        p.mag.shotgun = 6;
-        p.mag.rifle = 30;
+        for (const id of GUNS) {
+          p.unlocked[id] = true;
+          p.mag[id] = WEAPONS[id].mag;
+        }
         p.bullets = 180;
         p.shells = 36;
         p.health = 100;

@@ -13,9 +13,15 @@ for (const spec of LEVELS) {
   for (let seed = 1; seed <= 24; seed++) {
     const level = generateLevel(seed * 17 + spec.id * 1000, spec);
     const dist = bfsDistances(level, level.start.x, level.start.y);
-    let reachable = 0;
-    for (let i = 0; i < dist.length; i++) if (dist[i] >= 0) reachable++;
-    assert(reachable === level.W * level.H, `seed ${seed} level ${spec.id} reachable ${reachable}/${level.W * level.H}`);
+    const sealed = new Set(
+      (level.secrets || [])
+        .filter((s) => s.type === 'panel' || s.type === 'closet')
+        .map((s) => s.y * level.W + s.x),
+    );
+    let open = 0;
+    for (let i = 0; i < dist.length; i++) if (dist[i] >= 0 || sealed.has(i)) open++;
+    assert(open === level.W * level.H, `seed ${seed} level ${spec.id} reachable ${open}/${level.W * level.H}`);
+    assert((level.secrets || []).length >= 3, `secrets ${level.secrets?.length} seed ${seed} level ${spec.id}`);
     assert(level.dist[level.exit.y * level.W + level.exit.x] > 4, `exit too close seed ${seed}`);
     assert(level.cards.length === spec.cards, `cards ${level.cards.length} != ${spec.cards}`);
     for (const c of level.cards) {

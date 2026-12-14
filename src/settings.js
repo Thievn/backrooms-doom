@@ -7,6 +7,7 @@ export const DEFAULTS = {
   fov: 82,
   volume: 0.85,
   sfx: 1,
+  ambience: 0.75,
   quality: 'medium',
 };
 
