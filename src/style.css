@@ -11,7 +11,16 @@
 }
 
 * { box-sizing: border-box; }
-html, body, #app { margin: 0; height: 100%; overflow: hidden; }
+html, body, #app {
+  margin: 0;
+  height: 100%;
+  height: 100dvh;
+  overflow: hidden;
+  touch-action: none;
+  overscroll-behavior: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
 button, input { font: inherit; color: inherit; }
 button { cursor: pointer; }
 
@@ -189,6 +198,7 @@ button { cursor: pointer; }
   display: none;
   width: min(640px, 100%);
   height: 100%;
+  overflow: auto;
   padding: 8vh 7vw;
   background: linear-gradient(90deg, rgba(6,5,3,0.92) 0%, rgba(6,5,3,0.72) 58%, rgba(6,5,3,0.15) 100%);
 }
@@ -376,4 +386,100 @@ body.critical #hud { animation: shake 0.4s linear infinite; }
   .panel h1 { font-size: 48px; }
   .big, .ammo .big { font-size: 42px; }
   .screen { width: 100%; background: rgba(6,5,3,0.88); }
+}
+@media (max-height: 480px) {
+  #doombar { min-height: 72px; padding: 4px 8px 6px; margin-bottom: 6px; }
+  .doom-ammo { font-size: 34px; }
+  #face { width: 64px; height: 64px; }
+  .hud-top { top: 8px; }
+  #class-card { bottom: 96px; }
+  #class-card h2 { font-size: 24px; }
+}
+
+#touch {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 7;
+  pointer-events: none;
+}
+body.touch #touch { display: block; }
+#rotate-overlay {
+  display: none;
+  position: absolute;
+  inset: 0;
+  z-index: 9;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: rgba(7, 6, 3, 0.94);
+  text-align: center;
+  pointer-events: auto;
+}
+#rotate-overlay h2 {
+  font-family: "Special Elite", serif;
+  font-weight: 400;
+  font-size: 36px;
+  letter-spacing: 0.06em;
+  margin: 8px 0 0;
+}
+@media (orientation: portrait) {
+  body.touch #rotate-overlay { display: flex; }
+}
+#stick-zone, #look-zone { display: none; position: absolute; top: 0; bottom: 0; pointer-events: auto; touch-action: none; }
+body.touch.ingame #stick-zone,
+body.touch.ingame #look-zone { display: block; }
+#stick-zone { left: 0; width: 46%; }
+#look-zone { right: 0; width: 54%; }
+#stick {
+  position: absolute;
+  width: 112px;
+  height: 112px;
+  margin: -56px 0 0 -56px;
+  border-radius: 50%;
+  border: 2px solid rgba(228, 208, 137, 0.7);
+  background: rgba(12, 10, 6, 0.35);
+  pointer-events: none;
+}
+#stick i {
+  position: absolute;
+  left: 36px;
+  top: 36px;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: rgba(228, 208, 137, 0.8);
+}
+#touch-buttons {
+  display: none;
+  position: absolute;
+  right: max(10px, env(safe-area-inset-right));
+  bottom: calc(var(--bar-h, 132px) + env(safe-area-inset-bottom));
+  width: 148px;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  pointer-events: none;
+  z-index: 2;
+}
+body.touch.ingame #touch-buttons { display: grid; }
+#touch-buttons button {
+  pointer-events: auto;
+  touch-action: none;
+  min-height: 58px;
+  padding: 8px 4px;
+  border: 1px solid rgba(228, 208, 137, 0.75);
+  background: rgba(12, 10, 6, 0.42);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-size: 13px;
+}
+#btn-touch-fire {
+  grid-column: 1 / -1;
+  min-height: 76px;
+  background: rgba(90, 24, 16, 0.45);
+}
+@media (max-height: 480px) {
+  #touch-buttons { width: 132px; gap: 6px; }
+  #touch-buttons button { min-height: 46px; font-size: 12px; }
+  #btn-touch-fire { min-height: 58px; }
 }

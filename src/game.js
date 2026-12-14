@@ -9,7 +9,7 @@ import { createEnemies, updateEnemies, damageEnemy } from './enemies.js';
 import { createPickups } from './pickups.js';
 import { FramePlayer } from './sprites.js';
 import { createViewRig } from './viewmodel.js';
-import { loadBest, saveBest, pixelRatioFor } from './settings.js';
+import { loadBest, saveBest, pixelRatioFor, touchEnabled } from './settings.js';
 
 const GUNS = GUN_ORDER;
 
@@ -142,7 +142,7 @@ export class Game {
   }
 
   resize() {
-    const pr = pixelRatioFor(this.settings?.quality || 'medium');
+    const pr = pixelRatioFor(this.settings?.quality || 'medium', touchEnabled(this.settings));
     this.renderer.setPixelRatio(pr);
     const w = window.innerWidth;
     const h = window.innerHeight;
@@ -243,7 +243,9 @@ export class Game {
     this.ui.setMap(false);
     if (this.state === 'playing') {
       this.ui.hideScreens();
-      this.ui.setHint('WASD move · Shift sprint · click fire · R reload · F light · Tab map');
+      this.ui.setHint(this.input.touchOn
+        ? 'Stick to move · drag the right side to look · Fire is on the right'
+        : 'WASD move · Shift sprint · click fire · R reload · F light · Tab map');
     }
   }
 
@@ -313,7 +315,9 @@ export class Game {
     this.view.visible = true;
     this.ui.hideScreens();
     this.ui.setMap(false);
-    this.ui.setHint('Walk up to a mannequin to see its class. Press E to choose.');
+    this.ui.setHint(this.input.touchOn
+      ? 'Walk up to a mannequin. Tap Use to choose a class.'
+      : 'Walk up to a mannequin to see its class. Press E to choose.');
     this.ui.showClass(null);
     this.hintT = 16;
     this.world.lampMat.color.set(classOf(this.classId).color);
@@ -401,6 +405,7 @@ export class Game {
     const dt = Math.min(0.05, this._last ? (t - this._last) / 1000 : 0);
     this._last = t;
     if (this.state === 'boot') return;
+    document.body.classList.toggle('ingame', this.state === 'playing' || this.state === 'lobby' || this.state === 'dying' || this.state === 'winning' || this.state === 'paused');
     this.elapsed += dt;
     if (this.input.pressed('Escape') && (this.state === 'playing' || this.state === 'lobby')) this.pause();
     if (this.state === 'title') {
@@ -477,7 +482,7 @@ export class Game {
     const klass = classOf(p.classId);
     const crouch = input.down('KeyC') || input.down('ControlLeft');
     const aim = input.aim();
-    let sprintHeld = input.down('ShiftLeft') || input.down('ShiftRight');
+    let sprintHeld = input.down('ShiftLeft') || input.down('ShiftRight') || !!input.stick?.sprint;
     if (p.burst > 0) sprintHeld = true;
     if (sprintHeld && p.stamina <= 0 && p.burst <= 0) sprintHeld = false;
     let speed = crouch ? PLAYER.crouch : sprintHeld ? PLAYER.sprint * (p.burst > 0 ? (klass.burstMul || 1) : 1) : PLAYER.walk;
@@ -499,6 +504,11 @@ export class Game {
     if (input.down('KeyS')) { mx -= forwardX; mz -= forwardZ; }
     if (input.down('KeyD')) { mx += rightX; mz += rightZ; }
     if (input.down('KeyA')) { mx -= rightX; mz -= rightZ; }
+    if (input.stick?.x || input.stick?.y) {
+      mx += rightX * input.stick.x + forwardX * input.stick.y;
+      mz += rightZ * input.stick.x + forwardZ * input.stick.y;
+      if (input.stick.sprint) sprintHeld = true;
+    }
     const moving = mx !== 0 || mz !== 0;
     this.world.setCrouch?.(crouch);
     if (moving) {
@@ -1075,11 +1085,16 @@ export class Game {
   syncView(dt, moving, sprint = false, aim = false) {
     const id = this.player.weapon;
     const w = WEAPONS[id];
+    const bar = document.getElementById('doombar');
+    const barPx = (bar ? bar.offsetHeight : 108) + 10;
+    if (bar) document.documentElement.style.setProperty('--bar-h', `${bar.offsetHeight + 18}px`);
     this.rig.update(dt, {
       id,
       weapon: w,
       fov: this.camera.fov,
       aspect: this.camera.aspect,
+      screenH: window.innerHeight,
+      barPx,
       moving,
       sprint,
       aim,
@@ -1122,6 +1137,7 @@ export class Game {
       role: klass.role,
       ability: klass.ability,
       abilityRatio: ready ? 1 : 1 - (p.abilityT / klass.cooldown),
+      abilityLeft: Math.ceil(p.abilityT || 0),
       stamina: p.stamina ?? 100,
       faceUrl: faceDef ? assetUrl(`assets/${faceDef.sheet}`) : '',
       faceIndex: this.faceIndex(),
@@ -1269,7 +1285,7 @@ export class Game {
     p.yaw -= input.dx * sens;
     p.pitch = clamp(p.pitch - input.dy * sens * invert, -1.2, 1.2);
     const crouch = input.down('KeyC') || input.down('ControlLeft');
-    let sprintHeld = input.down('ShiftLeft') || input.down('ShiftRight');
+    let sprintHeld = input.down('ShiftLeft') || input.down('ShiftRight') || !!input.stick?.sprint;
     if (sprintHeld && p.stamina <= 0) sprintHeld = false;
     const speed = crouch ? PLAYER.crouch : sprintHeld ? PLAYER.sprint : PLAYER.walk;
     const klass = classOf(p.classId);
@@ -1285,6 +1301,11 @@ export class Game {
     if (input.down('KeyS')) { mx -= forwardX; mz -= forwardZ; }
     if (input.down('KeyD')) { mx += rightX; mz += rightZ; }
     if (input.down('KeyA')) { mx -= rightX; mz -= rightZ; }
+    if (input.stick?.x || input.stick?.y) {
+      mx += rightX * input.stick.x + forwardX * input.stick.y;
+      mz += rightZ * input.stick.x + forwardZ * input.stick.y;
+      if (input.stick.sprint) sprintHeld = true;
+    }
     const moving = mx !== 0 || mz !== 0;
     this.world.setCrouch?.(crouch);
     if (moving) {
@@ -1307,7 +1328,7 @@ export class Game {
     const doorD = Math.hypot(p.x - this.world.door.x, p.z - this.world.door.z);
     const boardD = Math.hypot(p.x - this.world.board.x, p.z - this.world.board.z);
     if (best) {
-      prompt = 'Press E to choose';
+      prompt = this.input.touchOn ? 'Tap Interact to choose' : 'Press E to choose';
       this.ui.showClass(CLASSES[best.id]);
     } else {
       this.ui.showClass(null);
@@ -1598,19 +1619,19 @@ export class Game {
         game.beginWin();
       },
       god(v = true) { game.god = v; },
-      fire() {
-        game.player.weapon = 'pistol';
-        game.player.mag.pistol = Math.max(1, game.player.mag.pistol || 1);
-        game.gun.reloading = false;
-        game.gun.cooldown = 0;
-        game.rig.fire('pistol');
-        game.gun.flash = 0.05;
-        game.muzzleLight.intensity = 10;
-        const origin = game.camera.position;
-        const dir = new THREE.Vector3();
-        game.camera.getWorldDirection(dir);
-        const wall = 4;
-        game.spawnImpact(origin, dir, wall, 0xffe2a0);
+      pose(id = 'pistol', anim = 'idle') {
+        const p = game.player;
+        p.weapon = id;
+        p.unlocked[id] = true;
+        game.ui.setHint('');
+        game.gun.reloading = anim === 'reload';
+        game.gun.reloadT = anim === 'reload' ? 0.15 : 0;
+        game.gun.flash = anim === 'fire' ? 0.05 : 0;
+        game.muzzleLight.intensity = anim === 'fire' ? 11 : 0;
+        if (anim === 'fire') game.rig.fire(id);
+        else if (anim === 'reload') game.rig.reload(id);
+        else game.rig.idle(id);
+        game.syncView(0.016, false, false, false);
       },
     };
   }

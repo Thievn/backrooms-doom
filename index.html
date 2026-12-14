@@ -2,7 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
     <title>LEVEL ZERO</title>
     <link rel="icon" href="./favicon.svg" />
   </head>
@@ -69,6 +69,25 @@
           </div>
         </div>
       </div>
+      <div id="touch" hidden>
+        <div id="rotate-overlay">
+          <p class="kicker">LEVEL ZERO</p>
+          <h2>Rotate your phone</h2>
+        </div>
+        <div id="stick-zone"></div>
+        <div id="look-zone"></div>
+        <div id="stick" hidden><i></i></div>
+        <div id="touch-buttons">
+          <button type="button" id="btn-touch-fire" data-hold="fire">Fire</button>
+          <button type="button" data-tap="KeyR">Reload</button>
+          <button type="button" data-tap="KeyE">Use</button>
+          <button type="button" id="btn-touch-ability" data-tap="KeyQ">Q</button>
+          <button type="button" data-tap="KeyF">Light</button>
+          <button type="button" data-tap="wheel">Weapon</button>
+          <button type="button" data-tap="Tab">Map</button>
+          <button type="button" data-tap="Escape">Pause</button>
+        </div>
+      </div>
       <canvas id="automap" hidden></canvas>
       <div id="toast"></div>
       <div id="loader">
@@ -118,10 +137,17 @@
             <label class="slider">Master volume <input id="vol" type="range" min="0" max="1" step="0.01" value="0.85" /></label>
             <label class="slider">Effects <input id="sfx" type="range" min="0" max="1" step="0.01" value="1" /></label>
             <label class="slider">Ambience <input id="ambience" type="range" min="0" max="1" step="0.01" value="0.75" /></label>
+            <p class="kicker">Touch controls</p>
+            <div class="quality" id="touch-mode" role="group" aria-label="Touch controls">
+              <button type="button" data-touch="auto" class="on">Auto</button>
+              <button type="button" data-touch="on">On</button>
+              <button type="button" data-touch="off">Off</button>
+            </div>
+            <label class="slider">Touch look <input id="touch-look" type="range" min="0.4" max="2.4" step="0.05" value="1.2" /></label>
             <div class="actions">
               <button id="btn-full-settings" type="button">Fullscreen</button>
             </div>
-            <div class="quality" role="group" aria-label="Graphics quality">
+            <div class="quality" id="gfx" role="group" aria-label="Graphics quality">
               <button type="button" data-q="low">Low</button>
               <button type="button" data-q="medium" class="on">Medium</button>
               <button type="button" data-q="high">High</button>

@@ -37,6 +37,8 @@ The web build is single-player. Co-op is planned for a later Roblox Studio port,
 | Esc | Pause |
 | \ or Alt+Enter | Fullscreen |
 
+On a phone, touch controls turn on by themselves. Settings can force them On or Off. In portrait the game asks you to rotate. Tap to start, then a joystick on the left moves you (push it far to sprint) and dragging the right side looks around. Fire, Reload, Use, Q, Light, Weapon, Map, and Pause sit on the right. Use is how you pick a class and open doors. Pinch zoom is blocked. Low graphics is the lighter phone render scale.
+
 Find the keycards, then step into the stairwell. From the win screen you can descend to Level 1. Sanity falls in the dark and when a howler screams. Almond water brings it back. Smilers live where the lamps are dead; hold the flashlight on one and it burns.
 
 Settings (mouse sensitivity, invert look, field of view, master volume, effects, ambience, graphics) are stored in the browser.

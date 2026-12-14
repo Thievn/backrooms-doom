@@ -1,9 +1,26 @@
 import * as THREE from 'three';
 
+function warmView(mat) {
+  mat.toneMapped = false;
+  mat.onBeforeCompile = (shader) => {
+    shader.fragmentShader = shader.fragmentShader.replace(
+      '#include <map_fragment>',
+      `#include <map_fragment>
+      {
+        vec3 hall = vec3(1.18, 0.92, 0.5);
+        vec3 lifted = diffuseColor.rgb * hall * 2.1 + hall * 0.18;
+        diffuseColor.rgb = min(lifted, vec3(1.05));
+      }`,
+    );
+  };
+  mat.customProgramCacheKey = () => 'hall-view';
+}
+
 /**
- * Classic boomer-shooter viewmodel: one sprite sheet, facing the camera,
- * sitting low so the barrel aims up at the crosshair without covering it.
- * Frames come from the manifest. There are no separate part meshes.
+ * Doom-style viewmodel. The sprite's bottom tucks behind the status bar and
+ * the gun fills about a third of the screen above it, under the crosshair.
+ * Size comes from the viewport and the bar, so it holds at 1080p, ultrawide,
+ * and short windows. Frames come from the manifest.
  */
 export function createViewRig(camera, manifest, textures, frameFactory) {
   const view = new THREE.Group();
@@ -12,6 +29,7 @@ export function createViewRig(camera, manifest, textures, frameFactory) {
 
   for (const [id, def] of Object.entries(manifest.weapons)) {
     const frames = frameFactory(def, textures[def.sheet]);
+    warmView(frames.mat);
     const aspect = def.frameWidth / def.frameHeight;
     const mesh = new THREE.Mesh(new THREE.PlaneGeometry(aspect, 1), frames.mat);
     mesh.frustumCulled = false;
@@ -70,26 +88,32 @@ export function createViewRig(camera, manifest, textures, frameFactory) {
       for (const key of Object.keys(models)) models[key].root.visible = key === id;
       const w = ctx.weapon;
       const fov = (ctx.fov * Math.PI) / 180;
-      const dist = w.view.dist || 0.62;
+      const dist = 0.72;
       const halfH = Math.tan(fov / 2) * dist;
       const halfW = halfH * Math.max(0.75, ctx.aspect);
-      const topLimit = -halfH * 0.14;
-      const bottomLimit = -halfH * 0.56;
-      const H = Math.min(w.view.height || 0.32, (topLimit - bottomLimit) * 0.96);
-      const y = (topLimit + bottomLimit) / 2;
+      const screenH = Math.max(1, ctx.screenH || 720);
+      const barPx = Math.max(72, ctx.barPx || 128);
+      const tuck = Math.min(28, screenH * 0.02);
+      const bottomScreen = Math.min(screenH - 8, screenH - barPx + tuck);
+      const bottomNdc = 1 - 2 * (bottomScreen / screenH);
+      const topCap = -0.07;
+      const want = 0.36 * 2;
+      const span = Math.max(0.2, Math.min(want, topCap - bottomNdc));
+      const H = span * halfH;
+      const y = bottomNdc * halfH + H * 0.5;
       anim.raise = Math.min(1, anim.raise + dt * 6);
-      const drop = (1 - anim.raise) * H;
-      const reloadDip = ctx.reloading ? Math.sin(Math.min(1, ctx.reloadT / Math.max(0.05, ctx.reloadDur)) * Math.PI) * H * 0.22 : 0;
-      const bob = Math.sin(ctx.bob) * (ctx.sprint && ctx.moving ? 0.012 : ctx.moving ? 0.007 : 0.003);
-      const side = Math.cos(ctx.bob * 0.5) * (ctx.moving ? 0.01 : 0.002);
-      const x = halfW * (w.view.side ?? 0.06);
+      const drop = (1 - anim.raise) * H * 0.85;
+      const reloadDip = ctx.reloading ? Math.sin(Math.min(1, ctx.reloadT / Math.max(0.05, ctx.reloadDur)) * Math.PI) * H * 0.12 : 0;
+      const bob = Math.sin(ctx.bob) * H * (ctx.sprint && ctx.moving ? 0.035 : ctx.moving ? 0.022 : 0.008);
+      const side = Math.cos(ctx.bob * 0.5) * H * (ctx.moving ? 0.04 : 0.01);
+      const x = halfW * 0.045;
       model.root.position.set(
-        x + side + ctx.swayX * 0.25,
-        y + bob + ctx.swayY * 0.15 - drop - reloadDip + ctx.recoil * 0.25,
-        -dist - ctx.recoil * 0.45,
+        x + side + ctx.swayX * 0.2,
+        y + bob + ctx.swayY * 0.12 - drop - reloadDip + ctx.recoil * H * 0.15,
+        -dist - ctx.recoil * 0.35,
       );
       model.root.scale.set(H, H, 1);
-      model.root.rotation.set(-ctx.recoil * 1.4, 0, Math.sin(ctx.bob * 0.5) * 0.012);
+      model.root.rotation.set(-ctx.recoil * 0.8, 0, Math.sin(ctx.bob * 0.5) * 0.01);
       if (!ctx.reloading && model.frames.anim.name !== 'fire' && model.frames.anim.name !== 'raise') {
         if (model.frames.anim.name !== 'idle') model.frames.set('idle');
       }
@@ -98,7 +122,8 @@ export function createViewRig(camera, manifest, textures, frameFactory) {
       const flash = ctx.flash > 0 && !w.melee;
       muzzle.visible = flash;
       if (flash) {
-        muzzle.position.set(x * 0.15, y + H * 0.28, -dist - 0.05);
+        muzzle.position.set(x * 0.2, y + H * 0.42, -dist - 0.04);
+        muzzle.scale.set(H * 0.9, H * 0.9, 1);
         muzzle.material.opacity = Math.min(0.85, ctx.flash / 0.05);
       }
       view.visible = ctx.visible !== false;

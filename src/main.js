@@ -8,7 +8,8 @@ import { Input } from './input.js';
 import { createPost } from './post.js';
 import { createUI } from './ui.js';
 import { Game } from './game.js';
-import { loadSettings, saveSettings } from './settings.js';
+import { loadSettings, saveSettings, touchEnabled } from './settings.js';
+import { bindTouch } from './touch.js';
 
 const canvas = document.getElementById('view');
 const renderer = new THREE.WebGLRenderer({
@@ -39,7 +40,9 @@ function readSettings() {
   settings.volume = Number(document.getElementById('vol').value);
   settings.sfx = Number(document.getElementById('sfx').value);
   settings.ambience = Number(document.getElementById('ambience').value);
+  settings.touchLook = Number(document.getElementById('touch-look').value);
   saveSettings(settings);
+  paintTouch();
   game?.applySettings(settings);
 }
 
@@ -50,7 +53,11 @@ function paintSettings() {
   document.getElementById('vol').value = String(settings.volume);
   document.getElementById('sfx').value = String(settings.sfx);
   document.getElementById('ambience').value = String(settings.ambience ?? 0.75);
-  for (const button of document.querySelectorAll('.quality button')) {
+  document.getElementById('touch-look').value = String(settings.touchLook ?? 1.2);
+  for (const button of document.querySelectorAll('#touch-mode button')) {
+    button.classList.toggle('on', button.dataset.touch === (settings.touch || 'auto'));
+  }
+  for (const button of document.querySelectorAll('#gfx button')) {
     button.classList.toggle('on', button.dataset.q === settings.quality);
   }
 }
@@ -81,7 +88,7 @@ function bind() {
   document.addEventListener('fullscreenchange', () => {
     paintFullscreen();
     game?.resize();
-    if (game && (game.state === 'playing' || game.state === 'lobby')) {
+    if (game && !input.touchOn && (game.state === 'playing' || game.state === 'lobby')) {
       setTimeout(() => game.input.lock(), 60);
     }
   });
@@ -91,8 +98,15 @@ function bind() {
     e.preventDefault();
     toggleFullscreen();
   });
+  async function goFullscreenLandscape() {
+    const el = document.documentElement;
+    const req = el.requestFullscreen || el.webkitRequestFullscreen;
+    try { await req?.call(el); } catch { /* iOS Safari has no element fullscreen */ }
+    try { await screen.orientation?.lock?.('landscape'); } catch { /* lock is unsupported on iOS */ }
+  }
   ui.on('btn-enter', () => {
     click();
+    if (input.touchOn) goFullscreenLandscape();
     game.enterLobby();
   });
   ui.on('btn-settings', () => {
@@ -117,14 +131,14 @@ function bind() {
   ui.on('btn-descend', () => { click(); game.descend(); });
   ui.on('btn-surface', () => { click(); game.showTitle(); });
   ui.on('btn-title', () => { click(); game.showTitle(); });
-  for (const id of ['sens', 'fov', 'vol', 'sfx', 'ambience']) {
+  for (const id of ['sens', 'fov', 'vol', 'sfx', 'ambience', 'touch-look']) {
     document.getElementById(id).addEventListener('input', readSettings);
   }
   document.getElementById('invert').addEventListener('change', readSettings);
-  for (const button of document.querySelectorAll('.quality button')) {
+  for (const button of document.querySelectorAll('#gfx button')) {
     button.addEventListener('click', () => {
       settings.quality = button.dataset.q;
-      for (const other of document.querySelectorAll('.quality button')) {
+      for (const other of document.querySelectorAll('#gfx button')) {
         other.classList.toggle('on', other === button);
       }
       saveSettings(settings);
@@ -132,9 +146,34 @@ function bind() {
       audio.play('ui_click', { volume: 0.3 });
     });
   }
+  for (const button of document.querySelectorAll('#touch-mode button')) {
+    button.addEventListener('click', () => {
+      settings.touch = button.dataset.touch;
+      for (const other of document.querySelectorAll('#touch-mode button')) {
+        other.classList.toggle('on', other === button);
+      }
+      saveSettings(settings);
+      paintTouch();
+      audio.play('ui_click', { volume: 0.3 });
+    });
+  }
   canvas.addEventListener('click', () => {
+    if (input.touchOn) return;
     if (game?.state === 'playing' && !input.locked) input.lock();
   });
+  bindTouch({ input, settings });
+  paintTouch();
+}
+
+function paintTouch() {
+  const on = touchEnabled(settings);
+  input.setTouch(on);
+  document.body.classList.toggle('touch', on);
+  const layer = document.getElementById('touch');
+  if (layer) layer.hidden = !on;
+  const enter = document.getElementById('btn-enter');
+  if (enter) enter.textContent = on ? 'Tap to start' : 'Enter the halls';
+  game?.applySettings(settings);
 }
 
 async function boot() {

@@ -41,10 +41,10 @@
   "weapons": {
     "pistol": {
       "sheet": "sprites/weapons/pistol.png",
-      "frameWidth": 230,
-      "frameHeight": 132,
+      "frameWidth": 113,
+      "frameHeight": 93,
       "columns": 5,
-      "filter": "linear",
+      "filter": "nearest",
       "animations": {
         "idle": {
           "frames": [
@@ -85,10 +85,10 @@
     },
     "shotgun": {
       "sheet": "sprites/weapons/shotgun.png",
-      "frameWidth": 312,
-      "frameHeight": 172,
+      "frameWidth": 189,
+      "frameHeight": 144,
       "columns": 5,
-      "filter": "linear",
+      "filter": "nearest",
       "animations": {
         "idle": {
           "frames": [
@@ -130,10 +130,10 @@
     },
     "rifle": {
       "sheet": "sprites/weapons/rifle.png",
-      "frameWidth": 721,
-      "frameHeight": 621,
+      "frameWidth": 621,
+      "frameHeight": 321,
       "columns": 3,
-      "filter": "linear",
+      "filter": "nearest",
       "animations": {
         "idle": {
           "frames": [
@@ -173,7 +173,7 @@
       "frameWidth": 320,
       "frameHeight": 180,
       "columns": 3,
-      "filter": "linear",
+      "filter": "nearest",
       "animations": {
         "idle": {
           "frames": [
@@ -205,10 +205,10 @@
     },
     "sawedoff": {
       "sheet": "sprites/weapons/shotgun.png",
-      "frameWidth": 312,
-      "frameHeight": 172,
+      "frameWidth": 189,
+      "frameHeight": 144,
       "columns": 5,
-      "filter": "linear",
+      "filter": "nearest",
       "animations": {
         "idle": {
           "frames": [
@@ -251,10 +251,10 @@
     },
     "autoshotgun": {
       "sheet": "sprites/weapons/shotgun.png",
-      "frameWidth": 312,
-      "frameHeight": 172,
+      "frameWidth": 189,
+      "frameHeight": 144,
       "columns": 5,
-      "filter": "linear",
+      "filter": "nearest",
       "animations": {
         "idle": {
           "frames": [
@@ -297,10 +297,10 @@
     },
     "smg": {
       "sheet": "sprites/weapons/rifle.png",
-      "frameWidth": 721,
-      "frameHeight": 621,
+      "frameWidth": 621,
+      "frameHeight": 321,
       "columns": 3,
-      "filter": "linear",
+      "filter": "nearest",
       "animations": {
         "idle": {
           "frames": [
@@ -338,10 +338,10 @@
     },
     "nailgun": {
       "sheet": "sprites/weapons/pistol.png",
-      "frameWidth": 230,
-      "frameHeight": 132,
+      "frameWidth": 113,
+      "frameHeight": 93,
       "columns": 5,
-      "filter": "linear",
+      "filter": "nearest",
       "animations": {
         "idle": {
           "frames": [
@@ -383,10 +383,10 @@
     },
     "flare": {
       "sheet": "sprites/weapons/shotgun.png",
-      "frameWidth": 312,
-      "frameHeight": 172,
+      "frameWidth": 189,
+      "frameHeight": 144,
       "columns": 5,
-      "filter": "linear",
+      "filter": "nearest",
       "animations": {
         "idle": {
           "frames": [
