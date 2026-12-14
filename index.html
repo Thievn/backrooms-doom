@@ -25,6 +25,14 @@
         <div id="crosshair"></div>
         <div id="hint"></div>
         <div id="prompt"></div>
+        <aside id="class-card">
+          <p class="kicker" id="card-role">FAST SCOUT</p>
+          <h2 id="card-name">WANDERER</h2>
+          <p class="card-line"><span id="card-ability">SPRINT BURST</span> <span id="card-cd">Q · 12s</span></p>
+          <p id="card-passive"></p>
+          <p id="card-gear"></p>
+          <p class="card-prompt">Press E to choose</p>
+        </aside>
         <div id="doombar">
           <div class="doom-side">
             <div class="doom-kicker" id="weapon-name">PISTOL</div>
@@ -35,6 +43,7 @@
           <div class="doom-face">
             <div id="face"></div>
             <div class="doom-class" id="class-name">WANDERER</div>
+            <div class="doom-role" id="class-role">FAST SCOUT</div>
           </div>
           <div class="doom-side doom-right">
             <div class="doom-pair">
@@ -78,20 +87,22 @@
             <p class="lead">Mono-yellow halls. A damp carpet. Lights that fail in clusters. Find the keycards and the stairwell.</p>
             <div class="actions">
               <button id="btn-enter" type="button">Enter the halls</button>
+              <button id="btn-full-title" type="button">Fullscreen</button>
               <button id="btn-settings" type="button">Settings</button>
               <button id="btn-credits" type="button">Credits</button>
             </div>
             <p class="best" id="best"></p>
-            <p class="controls">WASD move · mouse look · click fire · Shift sprint<br />E use · Q ability · R reload · F flashlight · V fist · 1 2 3 weapons · Tab map · Esc pause</p>
+            <p class="controls">WASD move · mouse look · click fire · Shift sprint<br />E use · Q ability · R reload · F flashlight · V fist · 1–8 weapons · Tab map · Esc pause<br />\ or Alt+Enter fullscreen</p>
           </div>
         </section>
         <section class="screen" data-screen="pause">
           <div class="panel">
             <p class="kicker" id="seed-label">SEED</p>
             <h1>PAUSED</h1>
-            <p class="lead">The hum continues without you.</p>
+            <p class="lead" id="pause-class">WANDERER · FAST SCOUT · Q SPRINT BURST</p>
             <div class="actions">
               <button id="btn-resume" type="button">Resume</button>
+              <button id="btn-full-pause" type="button">Fullscreen</button>
               <button id="btn-settings-pause" type="button">Settings</button>
               <button id="btn-quit" type="button">Leave</button>
             </div>
@@ -107,6 +118,9 @@
             <label class="slider">Master volume <input id="vol" type="range" min="0" max="1" step="0.01" value="0.85" /></label>
             <label class="slider">Effects <input id="sfx" type="range" min="0" max="1" step="0.01" value="1" /></label>
             <label class="slider">Ambience <input id="ambience" type="range" min="0" max="1" step="0.01" value="0.75" /></label>
+            <div class="actions">
+              <button id="btn-full-settings" type="button">Fullscreen</button>
+            </div>
             <div class="quality" role="group" aria-label="Graphics quality">
               <button type="button" data-q="low">Low</button>
               <button type="button" data-q="medium" class="on">Medium</button>

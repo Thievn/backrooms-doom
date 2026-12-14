@@ -60,6 +60,37 @@ function bind() {
     audio.resume();
     audio.play('ui_click', { volume: 0.4 });
   };
+  const toggleFullscreen = () => {
+    const root = document.documentElement;
+    if (!document.fullscreenElement) root.requestFullscreen?.();
+    else document.exitFullscreen?.();
+  };
+  const paintFullscreen = () => {
+    const on = !!document.fullscreenElement;
+    for (const id of ['btn-full-title', 'btn-full-pause', 'btn-full-settings']) {
+      const button = document.getElementById(id);
+      if (button) button.textContent = on ? 'Exit fullscreen' : 'Fullscreen';
+    }
+  };
+  for (const id of ['btn-full-title', 'btn-full-pause', 'btn-full-settings']) {
+    ui.on(id, () => {
+      click();
+      toggleFullscreen();
+    });
+  }
+  document.addEventListener('fullscreenchange', () => {
+    paintFullscreen();
+    game?.resize();
+    if (game && (game.state === 'playing' || game.state === 'lobby')) {
+      setTimeout(() => game.input.lock(), 60);
+    }
+  });
+  window.addEventListener('keydown', (e) => {
+    const chord = (e.code === 'Enter' && e.altKey) || (e.code === 'Backslash' && !e.repeat);
+    if (!chord) return;
+    e.preventDefault();
+    toggleFullscreen();
+  });
   ui.on('btn-enter', () => {
     click();
     game.enterLobby();

@@ -40,6 +40,21 @@ export function createUI() {
     setHint(text) {
       $('hint').textContent = text;
     },
+    showClass(klass) {
+      const el = $('class-card');
+      if (!el) return;
+      if (!klass) {
+        el.classList.remove('show');
+        return;
+      }
+      $('card-role').textContent = klass.role || '';
+      $('card-name').textContent = klass.name;
+      $('card-ability').textContent = klass.ability;
+      $('card-cd').textContent = `Q · ${klass.cooldown}s`;
+      $('card-passive').textContent = klass.passive || '';
+      $('card-gear').textContent = klass.gear || '';
+      el.classList.add('show');
+    },
     setPrompt(text) {
       const el = $('prompt');
       el.textContent = text || '';
@@ -80,6 +95,8 @@ export function createUI() {
       $('battery-fill').style.width = `${data.battery}%`;
       $('stamina-fill').style.width = `${data.stamina ?? 100}%`;
       $('class-name').textContent = data.className || 'WANDERER';
+      const role = $('class-role');
+      if (role) role.textContent = data.role || '';
       $('ability-name').textContent = data.ability || '';
       $('ability-fill').style.width = `${Math.max(0, Math.min(1, data.abilityRatio ?? 1)) * 100}%`;
       this.setFace(data);

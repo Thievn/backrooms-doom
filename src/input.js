@@ -13,7 +13,7 @@ export class Input {
 
     window.addEventListener('keydown', (e) => {
       this.keys.add(e.code);
-      if (['Tab', 'Space', 'KeyR', 'KeyF', 'KeyV', 'KeyC', 'KeyE', 'KeyQ'].includes(e.code) || e.code.startsWith('Digit')) {
+      if (['Tab', 'Space', 'KeyR', 'KeyF', 'KeyV', 'KeyC', 'KeyE', 'KeyQ', 'Backslash'].includes(e.code) || e.code.startsWith('Digit') || (e.code === 'Enter' && e.altKey)) {
         e.preventDefault();
       }
     });

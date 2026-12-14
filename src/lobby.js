@@ -28,6 +28,30 @@ function makeMat(maps, { color, roughness, metalness, repeat }) {
   });
 }
 
+function namePlate(text) {
+  const canvas = document.createElement('canvas');
+  canvas.width = 512;
+  canvas.height = 128;
+  const g = canvas.getContext('2d');
+  g.fillStyle = '#161208';
+  g.fillRect(0, 0, 512, 128);
+  g.strokeStyle = '#e2c56a';
+  g.lineWidth = 8;
+  g.strokeRect(6, 6, 500, 116);
+  g.fillStyle = '#f6e7b0';
+  g.font = '64px "Special Elite", serif';
+  g.textAlign = 'center';
+  g.textBaseline = 'middle';
+  g.fillText(text, 256, 68);
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.magFilter = THREE.LinearFilter;
+  return new THREE.Mesh(
+    new THREE.PlaneGeometry(0.92, 0.23),
+    new THREE.MeshBasicMaterial({ map: tex, toneMapped: false }),
+  );
+}
+
 function box(mat, w, h, d, x, y, z) {
   const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
   mesh.position.set(x, y, z);
@@ -133,6 +157,10 @@ export function buildLobby(scene, textures, maps, manifest) {
     );
     mark.position.set(x + 0.55, 0.02, z);
     root.add(mark);
+    const plate = namePlate(CLASSES[id].name);
+    plate.position.set(x + 0.15, 2.08, z);
+    plate.rotation.y = Math.PI / 2;
+    root.add(plate);
     aabbs.push({ minX: x - 0.35, maxX: x + 0.35, minZ: z - 0.28, maxZ: z + 0.28 });
     mannequins.push({ id, x: x + 0.7, z, mesh });
   });

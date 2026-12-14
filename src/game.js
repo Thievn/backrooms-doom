@@ -100,6 +100,10 @@ export class Game {
     this.models = this.rig.models;
     this.muzzle = this.rig.muzzle;
     this.scene.add(this.camera);
+    this.muzzleLight = new THREE.PointLight(0xffe2a8, 0, 9, 2);
+    this.muzzleLight.position.set(0.05, -0.08, -0.45);
+    this.camera.add(this.muzzleLight);
+    this.impacts = [];
 
     this.camera.rotation.order = 'YXZ';
     this.camera.fov = 82;
@@ -227,6 +231,7 @@ export class Game {
     this.secretsFound = 0;
     this.breathT = 2.2;
     this.damage = 0;
+    this.ui.showClass?.(null);
     if (mode === 'title') this.audio.stopBed();
     else this.audio.setBed(spec.red ? 'ambience_level1_warehouse' : 'ambience_level0_fluorescent_hum');
     this.toldLight = false;
@@ -308,7 +313,8 @@ export class Game {
     this.view.visible = true;
     this.ui.hideScreens();
     this.ui.setMap(false);
-    this.ui.setHint('Walk to a mannequin · E to wear a class · E on the door to deploy');
+    this.ui.setHint('Walk up to a mannequin to see its class. Press E to choose.');
+    this.ui.showClass(null);
     this.hintT = 16;
     this.world.lampMat.color.set(classOf(this.classId).color);
     this.world.screenMat.color.set(classOf(this.classId).color);
@@ -326,6 +332,12 @@ export class Game {
     this.enemyRoot.traverse((obj) => obj.geometry?.dispose());
     this.enemyRoot.clear();
     this.enemies = [];
+    for (const hit of this.impacts || []) {
+      hit.sprite.removeFromParent();
+      hit.sprite.material.dispose();
+    }
+    this.impacts = [];
+    if (this.muzzleLight) this.muzzleLight.intensity = 0;
   }
 
   clearFx() {
@@ -373,6 +385,9 @@ export class Game {
     this.ui.show('pause');
     const el = document.getElementById('seed-label');
     if (el) el.textContent = `SEED ${this.seed}`;
+    const klass = classOf(this.classId);
+    const pauseClass = document.getElementById('pause-class');
+    if (pauseClass) pauseClass.textContent = `${klass.name} · ${klass.role} · Q ${klass.ability} (${klass.cooldown}s)`;
   }
 
   resume() {
@@ -607,6 +622,7 @@ export class Game {
     this.damage = Math.max(0, this.damage - dt * 1.5);
     this.hitMark = Math.max(0, this.hitMark - dt);
     this.tickClass(dt);
+    this.tickImpacts(dt);
     this.syncCamera(moving, sprint, crouch, aim);
     this.placeLights();
     this.syncView(dt, moving, sprint, aim);
@@ -692,7 +708,6 @@ export class Game {
         this.player.mag[id] += take;
         this.gun.reloading = false;
         this.rig.idle(id);
-        if (this.models[id]?.parts?.slide) this.rig.fire(id);
       }
     }
     const fire = this.input.fire();
@@ -710,7 +725,8 @@ export class Game {
         this.heard = true;
         this.rig.fire(id);
         this.gun.recoil = w.kick;
-        this.gun.flash = w.pellets > 1 ? 0 : 0.045;
+        this.gun.flash = 0.045;
+        this.muzzleLight.intensity = w.pellets > 1 ? 14 : 9;
         this.audio.play(w.fireSound || 'pistol_fire', { volume: w.pellets > 1 ? 0.85 : 0.62, rate: 0.96 + Math.random() * 0.07 });
         if (id === 'shotgun' || id === 'sawedoff') this.audio.play('shotgun_pump', { volume: 0.45, rate: 1 });
       } else if (w.ammo && this.player[w.ammo] > 0) this.tryReload();
@@ -719,6 +735,71 @@ export class Game {
         this.gun.cooldown = 0.22;
       }
     }
+  }
+
+  spawnImpact(origin, dir, dist, color) {
+    const tex = this.textures[this.manifest.fx.muzzle];
+    const puffTex = this.textures[this.manifest.fx.glow];
+    const x = origin.x + dir.x * dist;
+    const y = origin.y + dir.y * dist;
+    const z = origin.z + dir.z * dist;
+    const back = 0.06;
+    const make = (map, tint, scale, life, additive) => {
+      const mat = new THREE.SpriteMaterial({
+        map,
+        color: tint,
+        transparent: true,
+        depthWrite: false,
+        blending: additive ? THREE.AdditiveBlending : THREE.NormalBlending,
+        opacity: additive ? 0.9 : 0.75,
+      });
+      const sprite = new THREE.Sprite(mat);
+      sprite.position.set(x - dir.x * back, y - dir.y * back, z - dir.z * back);
+      sprite.scale.set(scale, scale, 1);
+      this.scene.add(sprite);
+      this.impacts.push({ sprite, life, max: life });
+    };
+    make(tex, color, 0.28, 0.12, true);
+    make(puffTex, 0xc8b090, 0.42, 0.28, false);
+    for (let i = 0; i < 4; i++) {
+      const spark = new THREE.Sprite(new THREE.SpriteMaterial({
+        map: tex,
+        color: 0xfff1c0,
+        transparent: true,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+      }));
+      spark.position.set(x, y, z);
+      spark.scale.set(0.08, 0.08, 1);
+      spark.userData.vel = new THREE.Vector3(
+        (Math.random() - 0.5) * 1.4 - dir.x * 0.4,
+        Math.random() * 1.2,
+        (Math.random() - 0.5) * 1.4 - dir.z * 0.4,
+      );
+      this.scene.add(spark);
+      this.impacts.push({ sprite: spark, life: 0.2, max: 0.2, spark: true });
+    }
+  }
+
+  tickImpacts(dt) {
+    this.muzzleLight.intensity = Math.max(0, this.muzzleLight.intensity - dt * 70);
+    this.impacts = this.impacts.filter((hit) => {
+      hit.life -= dt;
+      if (hit.spark && hit.sprite.userData.vel) {
+        const v = hit.sprite.userData.vel;
+        hit.sprite.position.addScaledVector(v, dt);
+        v.y -= dt * 3;
+      }
+      const k = Math.max(0, hit.life / hit.max);
+      hit.sprite.material.opacity = k;
+      if (!hit.spark) hit.sprite.scale.multiplyScalar(1 + dt * 1.5);
+      if (hit.life <= 0) {
+        hit.sprite.removeFromParent();
+        hit.sprite.material.dispose();
+        return false;
+      }
+      return true;
+    });
   }
 
   shoot(w, aim) {
@@ -759,7 +840,12 @@ export class Game {
           this.dropFromEnemy(best);
         });
         this.hitMark = 0.08;
-      } else if (w.burn) {
+        this.spawnImpact(origin, dir, bestT, 0xff3030);
+      } else {
+        if (wall < 46) this.spawnImpact(origin, dir, wall, 0xffe2a0);
+        if (!w.burn) continue;
+      }
+      if (!best && w.burn) {
         const hx = origin.x + dir.x * bestT;
         const hz = origin.z + dir.z * bestT;
         for (const e of this.enemies) {
@@ -1033,6 +1119,7 @@ export class Game {
       level: levelName,
       objective,
       className: klass.name,
+      role: klass.role,
       ability: klass.ability,
       abilityRatio: ready ? 1 : 1 - (p.abilityT / klass.cooldown),
       stamina: p.stamina ?? 100,
@@ -1209,7 +1296,7 @@ export class Game {
     }
     let prompt = '';
     let best = null;
-    let bestD = 1.7;
+    let bestD = 2.35;
     for (const man of this.world.mannequins) {
       const d = Math.hypot(p.x - man.x, p.z - man.z);
       if (d < bestD) {
@@ -1219,9 +1306,14 @@ export class Game {
     }
     const doorD = Math.hypot(p.x - this.world.door.x, p.z - this.world.door.z);
     const boardD = Math.hypot(p.x - this.world.board.x, p.z - this.world.board.z);
-    if (best) prompt = `E  ${CLASSES[best.id].name}`;
-    else if (doorD < 1.8) prompt = `E  ENTER THE HALLS  ·  ${classOf(this.classId).name}`;
-    else if (boardD < 1.8) prompt = `${classOf(this.classId).name}  ·  THE DOOR STARTS THE RUN`;
+    if (best) {
+      prompt = 'Press E to choose';
+      this.ui.showClass(CLASSES[best.id]);
+    } else {
+      this.ui.showClass(null);
+      if (doorD < 1.8) prompt = `E  ENTER THE HALLS  ·  ${classOf(this.classId).name}`;
+      else if (boardD < 1.8) prompt = `${classOf(this.classId).name}  ·  ${classOf(this.classId).ability}`;
+    }
     if (input.pressed('KeyE')) {
       if (best) this.chooseClass(best.id);
       else if (doorD < 1.8) this.start(randomSeed(), 0, null);
@@ -1506,6 +1598,20 @@ export class Game {
         game.beginWin();
       },
       god(v = true) { game.god = v; },
+      fire() {
+        game.player.weapon = 'pistol';
+        game.player.mag.pistol = Math.max(1, game.player.mag.pistol || 1);
+        game.gun.reloading = false;
+        game.gun.cooldown = 0;
+        game.rig.fire('pistol');
+        game.gun.flash = 0.05;
+        game.muzzleLight.intensity = 10;
+        const origin = game.camera.position;
+        const dir = new THREE.Vector3();
+        game.camera.getWorldDirection(dir);
+        const wall = 4;
+        game.spawnImpact(origin, dir, wall, 0xffe2a0);
+      },
     };
   }
 }

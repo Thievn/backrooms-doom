@@ -35,6 +35,7 @@ The web build is single-player. Co-op is planned for a later Roblox Studio port,
 | Q | Class ability |
 | Tab | Automap of where you have walked |
 | Esc | Pause |
+| \ or Alt+Enter | Fullscreen |
 
 Find the keycards, then step into the stairwell. From the win screen you can descend to Level 1. Sanity falls in the dark and when a howler screams. Almond water brings it back. Smilers live where the lamps are dead; hold the flashlight on one and it burns.
 
@@ -68,16 +69,11 @@ Enemies use `idle`, `walk`, `attack`, `pain`, and `death`.
 - `filter` is `"nearest"` for pixel art or `"linear"` for painted frames.
 - `worldHeight` is how tall the frame is in the world, in meters. Keep the feet at the bottom of each cell.
 
-Weapons use `idle`, `fire`, `reload`, and an optional `aim`. A fire animation should include `"next": "idle"` so it returns to the rest pose. Viewmodel scale is `WEAPONS.*.view.height` in `src/balance.js`. The gun is anchored to the bottom of the camera, so you do not place it with an x/y offset.
+Weapons use one forward-facing sheet per gun. Animations: `idle`, `fire` (include the muzzle flash in the frames and `"next": "idle"`), `reload`, and `raise` for the switch-in. The viewmodel shows that whole frame, low and slightly right of center, so it does not cover the crosshair. There are no separate slide, pump, or magazine sprites.
 
-Optional part sprites, same manifest entry:
+`world` is the floor pickup image when it should not be the viewmodel sheet.
 
-- `viewSheet` replaces the body. `viewFrameWidth` / `viewFrameHeight` match that PNG.
-- `parts.slide`, `parts.pump`, `parts.bolt` are full-frame overlays (same pixel size as the body) with a `kick` of `[x, y, z]` in view space. The slide locks back on an empty pistol. The pump and bolt cycle after a shot.
-- `parts.mag` is a smaller sprite (`w`, `h`, `x`, `y`, `z`, `kick`) that drops out and back in on reload.
-- `world` is the floor pickup image when it should not be the viewmodel sheet.
-
-Drop the new PNGs in `public/assets/sprites/weapons/` and point the manifest at them. No gameplay edit if the part names stay the same.
+Drop the new PNG in `public/assets/sprites/weapons/`, point `sheet` at it, and match `frameWidth`, `frameHeight`, and `columns`. No gameplay edit if the animation names stay the same.
 
 Damage, ammo, and enemy health are not in the manifest. A new sheet does not retune combat.
 
