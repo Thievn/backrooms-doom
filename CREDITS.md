@@ -53,3 +53,7 @@ Footsteps, the dry-fire click, reload, pickup, flashlight, and melee are short e
 | Share Tech Mono | SIL Open Font License | https://fonts.google.com/specimen/Share+Tech+Mono |
 
 Shipped via the `@fontsource/special-elite` and `@fontsource/share-tech-mono` packages.
+
+## Sound effects (ElevenLabs)
+
+Sound effects generated with ElevenLabs for Thievn. These are the files in public/assets/sfx/.

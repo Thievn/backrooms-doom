@@ -1,0 +1,219 @@
+{
+  "sounds": [
+    {
+      "file": "pistol_fire.mp3",
+      "description": "Single sharp pistol shot.",
+      "loop": false
+    },
+    {
+      "file": "pistol_reload.mp3",
+      "description": "Pistol magazine out, fresh mag in, slide racked.",
+      "loop": false
+    },
+    {
+      "file": "shotgun_fire.mp3",
+      "description": "Heavy pump shotgun blast.",
+      "loop": false
+    },
+    {
+      "file": "shotgun_pump.mp3",
+      "description": "Shotgun pump racked back and forward.",
+      "loop": false
+    },
+    {
+      "file": "rifle_fire.mp3",
+      "description": "Single punchy assault rifle shot.",
+      "loop": false
+    },
+    {
+      "file": "rifle_reload.mp3",
+      "description": "Rifle magazine swap and charging handle.",
+      "loop": false
+    },
+    {
+      "file": "dry_fire.mp3",
+      "description": "Empty gun trigger click.",
+      "loop": false
+    },
+    {
+      "file": "weapon_switch.mp3",
+      "description": "Weapon swap rustle and metallic clack.",
+      "loop": false
+    },
+    {
+      "file": "footstep_carpet_1.mp3",
+      "description": "Footstep on damp carpet, variation 1.",
+      "loop": false
+    },
+    {
+      "file": "footstep_carpet_2.mp3",
+      "description": "Footstep on damp carpet, variation 2.",
+      "loop": false
+    },
+    {
+      "file": "footstep_carpet_3.mp3",
+      "description": "Footstep on damp carpet, variation 3.",
+      "loop": false
+    },
+    {
+      "file": "sprint_breath.mp3",
+      "description": "Heavy panting while sprinting.",
+      "loop": false
+    },
+    {
+      "file": "player_hurt.mp3",
+      "description": "Player grunts in pain when hit.",
+      "loop": false
+    },
+    {
+      "file": "player_death.mp3",
+      "description": "Player death groan and slump.",
+      "loop": false
+    },
+    {
+      "file": "low_sanity_heartbeat.mp3",
+      "description": "Slow heartbeat for low sanity.",
+      "loop": true
+    },
+    {
+      "file": "pickup_ammo.mp3",
+      "description": "Ammo box pickup.",
+      "loop": false
+    },
+    {
+      "file": "pickup_health_almond_water.mp3",
+      "description": "Almond water bottle pickup.",
+      "loop": false
+    },
+    {
+      "file": "pickup_armor.mp3",
+      "description": "Armor vest pickup.",
+      "loop": false
+    },
+    {
+      "file": "pickup_keycard.mp3",
+      "description": "Keycard pickup with short beep.",
+      "loop": false
+    },
+    {
+      "file": "door_unlock.mp3",
+      "description": "Keycard reader beep and lock bolt.",
+      "loop": false
+    },
+    {
+      "file": "stairwell_exit.mp3",
+      "description": "Heavy stairwell door opening with echo.",
+      "loop": false
+    },
+    {
+      "file": "flashlight_click.mp3",
+      "description": "Flashlight switch click.",
+      "loop": false
+    },
+    {
+      "file": "flashlight_burn_sizzle.mp3",
+      "description": "Flashlight bulb burning out with a crackle.",
+      "loop": false
+    },
+    {
+      "file": "smiler_idle.mp3",
+      "description": "Smiler creepy giggle and whisper.",
+      "loop": false
+    },
+    {
+      "file": "smiler_hurt.mp3",
+      "description": "Smiler hissing shriek when hurt.",
+      "loop": false
+    },
+    {
+      "file": "smiler_death.mp3",
+      "description": "Smiler gurgling death shriek.",
+      "loop": false
+    },
+    {
+      "file": "hound_growl.mp3",
+      "description": "Hound low menacing growl.",
+      "loop": false
+    },
+    {
+      "file": "hound_lunge.mp3",
+      "description": "Hound lunging bark-snarl and jaw snap.",
+      "loop": false
+    },
+    {
+      "file": "hound_death.mp3",
+      "description": "Hound yelp and whimper as it dies.",
+      "loop": false
+    },
+    {
+      "file": "howler_scream.mp3",
+      "description": "Howler piercing scream.",
+      "loop": false
+    },
+    {
+      "file": "howler_death.mp3",
+      "description": "Howler scream choking into a death gurgle.",
+      "loop": false
+    },
+    {
+      "file": "ambience_level0_fluorescent_hum.mp3",
+      "description": "Level 0 buzzing fluorescent lights with faint distant noises.",
+      "loop": true
+    },
+    {
+      "file": "ambience_level1_warehouse.mp3",
+      "description": "Level 1 warehouse hum, drips, and metal creaks.",
+      "loop": true
+    },
+    {
+      "file": "ui_click.mp3",
+      "description": "Menu button click.",
+      "loop": false
+    },
+    {
+      "file": "ui_hover.mp3",
+      "description": "Subtle menu hover tick.",
+      "loop": false
+    },
+    {
+      "file": "class_select.mp3",
+      "description": "Class selection confirmation chime.",
+      "loop": false
+    },
+    {
+      "file": "ability_sprint_burst.mp3",
+      "description": "Sprint burst ability whoosh.",
+      "loop": false
+    },
+    {
+      "file": "ability_gas_cloud.mp3",
+      "description": "Gas cloud ability canister hiss.",
+      "loop": false
+    },
+    {
+      "file": "ability_stun_baton.mp3",
+      "description": "Stun baton ability electric zap.",
+      "loop": false
+    },
+    {
+      "file": "ability_scavenger_ping.mp3",
+      "description": "Scavenger ping ability radar pulse.",
+      "loop": false
+    },
+    {
+      "file": "ability_heal_kit.mp3",
+      "description": "Heal kit ability, kit opening and bandage.",
+      "loop": false
+    },
+    {
+      "file": "ability_flare.mp3",
+      "description": "Flare ability ignition and fizzing burn.",
+      "loop": false
+    },
+    {
+      "file": "breakroom_ambience.mp3",
+      "description": "Break room buzzing lamps and vending machine hum.",
+      "loop": true
+    }
+  ]
+}
